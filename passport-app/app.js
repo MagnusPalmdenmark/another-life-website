@@ -127,7 +127,7 @@
       byHand: "No lot number? Choose the wood by hand", lotFromTag: "Area comes from the lot.",
       tagTitle: "Print this tag and fix it to the wood stack", tagPrint: "Print", tagBack: "Back to the lot",
       err_lot: "One of the lot numbers doesn't exist for this workshop.", err_lot_workshop: "That lot belongs to another workshop.", err_origin_lot: "Choose what the wood was.",
-      plT: "Engraving files", plP: "The steel plate file (100 × 45 mm) for every blank plate, in the current design. Use this after the plate design changes.", plBtn: "Download engraving files for blank plates (ZIP)", plDone: n => `Done. ${n} files.`,
+      plT: "Engraving files", plP: "The steel plate file (100 × 34 mm) for every blank plate, in the current design. Use this after the plate design changes.", plBtn: "Download engraving files for blank plates (ZIP)", plDone: n => `Done. ${n} files.`,
       dlAll: "Download everything (ZIP)", dlAllP: "A copy of all plates, wood lots, older batches and photos, with spreadsheets you can open in Excel. Keep it on your computer or in Google Drive.",
       dlBusy: (i, n) => `Preparing… ${i} of ${n} photos`, dlDone: "Downloaded.", lotsSum: (o, u) => `${o} in stock · ${u} used up`,
       navB: "All furniture", navLots: "Wood", navNew: "New passport", navOv: "Home", navOvS: "Home", navNewS: "New", navBS: "Furniture", navLotsS: "Wood", navOvD: "Summary and team", navNewD: "Code for new furniture", navBD: "Every batch made", navLotsD: "Deliveries in stock", stLots: "Wood lots in stock", newLotBig: "New wood lot",
@@ -270,7 +270,7 @@
       byHand: "Tidak ada nomor lot? Pilih kayunya secara manual", lotFromTag: "Daerah diambil dari lot.",
       tagTitle: "Cetak label ini dan pasang di tumpukan kayu", tagPrint: "Cetak", tagBack: "Kembali ke lot",
       err_lot: "Salah satu nomor lot tidak ada untuk bengkel ini.", err_lot_workshop: "Lot itu milik bengkel lain.", err_origin_lot: "Pilih kayunya dulu apa.",
-      plT: "File grafir", plP: "File pelat baja (100 × 45 mm) untuk setiap plat kosong, dalam desain terbaru. Pakai ini setelah desain pelat berubah.", plBtn: "Unduh file grafir plat kosong (ZIP)", plDone: n => `Selesai. ${n} file.`,
+      plT: "File grafir", plP: "File pelat baja (100 × 34 mm) untuk setiap plat kosong, dalam desain terbaru. Pakai ini setelah desain pelat berubah.", plBtn: "Unduh file grafir plat kosong (ZIP)", plDone: n => `Selesai. ${n} file.`,
       dlAll: "Unduh semua (ZIP)", dlAllP: "Salinan semua plat, lot kayu, batch lama, dan foto, dengan tabel yang bisa dibuka di Excel. Simpan di komputer atau Google Drive.",
       dlBusy: (i, n) => `Menyiapkan… ${i} dari ${n} foto`, dlDone: "Sudah diunduh.", lotsSum: (o, u) => `${o} tersedia · ${u} sudah habis`,
       navB: "Semua furnitur", navLots: "Kayu", navNew: "Paspor baru", navOv: "Beranda", navOvS: "Awal", navNewS: "Baru", navBS: "Furnitur", navLotsS: "Kayu", navOvD: "Ringkasan dan tim", navNewD: "Kode untuk furnitur baru", navBD: "Semua batch yang dibuat", navLotsD: "Kiriman kayu di gudang", stLots: "Lot kayu tersedia", newLotBig: "Lot kayu baru",
@@ -377,7 +377,7 @@
     const text = withText ? `<text x="${size / 2}" y="${size + 3.6}" text-anchor="middle" font-family="IBM Plex Mono, Menlo, monospace" font-size="3.2" letter-spacing="0.5" fill="#000">${esc(code)}</text>` : "";
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size + textH}" shape-rendering="crispEdges"><rect width="${size}" height="${size + textH}" fill="#fff"/><path d="${d}" fill="#000"/>${text}</svg>`;
   }
-  // The engraving file (100 x 45 mm steel plate, text as outlines) is made by the server and downloaded as a normal file,
+  // The engraving file (100 x 34 mm steel plate, text as outlines) is made by the server and downloaded as a normal file,
   // which works on phones too.
   const plateUrl = (code, view) => `${API}?plate=${encodeURIComponent(code)}${view ? "&view=1" : ""}`;
   function downloadSvg(code) {
