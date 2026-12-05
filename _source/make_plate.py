@@ -1,12 +1,13 @@
-"""Builds netlify/plate-data.mjs: the engraving layout for the 100 x 45 mm steel plate, all text as outlines.
-Static text is baked into path data; the batch code glyphs are stored so the server can place any code.
-Positions are the ink boxes measured from the dimensioned drawing (100 x 45 mm, holes 4 x 4.0 mm at 5 mm from each edge)."""
-import json
+"""Builds netlify/plate-data.mjs: the engraving layout for the 100 x 34 mm steel plate, all text as outlines.
+Static text is baked into path data; the plate code glyphs are stored so the server can place any code.
+Positions are the ink boxes measured from the dimensioned drawing 20261204_steel-plate_v2 (100 x 34 mm, R3,
+2 holes of 4.0 mm at x 5 / 95, y 17; 7.0 mm screw heads; graphics at least 2.0 mm from the screw heads)."""
+import json, os
 from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 
 DISPLAY = "/home/claude/another-life-website/assets/display.ttf"
-GF = "/tmp/claude-0/-home-claude/696b4c0f-256c-57ba-9a34-547aefafc5bc/scratchpad/gf/ofl/ibmplexmono/"
+GF = os.environ.get("PLEX_DIR", "/home/claude/fonts") + "/"  # IBM Plex Mono from github.com/google/fonts (ofl/ibmplexmono)
 MONO = GF + "IBMPlexMono-Regular.ttf"
 MONOB = GF + "IBMPlexMono-Bold.ttf"
 
@@ -104,68 +105,63 @@ def place(font, text, size, x_ink, top_ink=None, baseline=None, ls=0.0, right=Fa
     bl = baseline if baseline is not None else top_ink + hi
     return draw(font, text, size, lambda lx, ly: (off + lx, bl - ly), ls)
 
+
+def vert_bottom(font, text, size, bx, bottom, ls=0.0):
+    """Reads bottom to top (letter tops face left); baseline at x = bx; ink starts at y = bottom."""
+    lo, hi = ink_extent(font, text, size, ls)
+    return draw(font, text, size, lambda lx, ly: (bx - ly, bottom - (lx - lo)), ls)
+
 D, M, MB = Font(DISPLAY), Font(MONO), Font(MONOB)
 CAPD, CAPM = 0.714, 0.698   # cap height / size for the display face and Plex Mono
 paths = []
-X = 10.61   # left edge of all text (2.0 mm clear of the 7.0 mm screw head at x 5)
+TOP, BOT = 5.0, 29.0        # graphics band: 5 mm from the long edges (QR and wordmark span it)
 
-# Wordmark: traced from the logo artwork, ink box x 10.61-56.30, top 5.97
+# Wordmark, vertical (reads bottom to top), traced from the logo artwork: left at x 10.5, y 5-29
 import cv2, numpy as np
 from PIL import Image
 _a = Image.open("/home/claude/another-life-website/assets/logo-wordmark.png").split()[3]
 _a = _a.crop(_a.getbbox()); W0, H0 = _a.size; UP = 6
 _m = (np.array(_a.resize((W0 * UP, H0 * UP), Image.BICUBIC)) > 127).astype(np.uint8) * 255
 _cs, _ = cv2.findContours(_m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
-LX0, LX1, LY0 = X, 56.30, 5.97
-LY1 = LY0 + (LX1 - LX0) * H0 / W0
+LEN = BOT - TOP; THICK = LEN * H0 / W0; LX = 10.5
 logo_d = ""
 for c in _cs:
     c = cv2.approxPolyDP(c, 0.6, True).reshape(-1, 2)
     if len(c) < 3: continue
-    logo_d += "M" + "L".join(f"{LX0 + (u / UP) / W0 * (LX1 - LX0):.3f} {LY0 + (v / UP) / H0 * (LY1 - LY0):.3f}" for u, v in c) + "Z"
-print("logo bottom", round(LY1, 2), "(drawing 11.66)")
+    logo_d += "M" + "L".join(f"{LX + (v / UP) / H0 * THICK:.3f} {BOT - (u / UP) / W0 * LEN:.3f}" for u, v in c) + "Z"
+print("wordmark x", LX, "-", round(LX + THICK, 2), " y", TOP, "-", BOT)
 
-# Under the wordmark: mono caps 1.12 mm, baseline 14.09, left at X and right at 56.17
-sz = 1.12 / CAPM
-# (letter spacing fitted to the measured ink: 10.62-24.81 and 37.50-56.19)
-paths.append(place(M, "DANISH FURNITURE", sz, X, baseline=14.09, ls=fit_ls(M, "DANISH FURNITURE", sz, 24.81 - 10.62)))
-paths.append(place(M, "DESIGNED FOR TOMORROW", sz, 56.19, baseline=14.09, right=True, ls=fit_ls(M, "DESIGNED FOR TOMORROW", sz, 56.19 - 37.50)))
+X = 18.1   # left edge of the text block (measured)
+# Block 1: Plex Mono regular caps, fitted so line 1 ink is 31.7 mm wide; baselines 11.7 / 14.8
+t1, t2 = "RECYCLED. SUSTAINABLE.", "DANISH DESIGN."
+sz = fit_size(M, t1, 31.7)
+paths.append(place(M, t1, sz, X, baseline=11.7)); paths.append(place(M, t2, sz, X, baseline=14.8))
+print("mono size", round(sz, 3), "cap", round(sz * CAPM, 2))
+# Block 2: display caps 2.0 mm, fitted to the measured ink widths; baselines 21.1 / 24.0
+sz = 2.0 / CAPD
+for t, bl, w in [("MADE FROM WHAT CAME BEFORE.", 21.1, 37.3), ("MADE FOR WHAT COMES NEXT.", 24.0, 33.4)]:
+    paths.append(place(D, t, sz, X, baseline=bl, ls=fit_ls(D, t, sz, w)))
 
-# Headline, display caps 2.31 mm incl. apostrophe -> fit to ink width 40.19, baseline 19.09
-# Each word placed at its measured ink span so the word gaps match the drawing.
-sz = 2.31 / CAPD
-for w, x0, x1 in [("I’VE", 10.69, 15.38), ("BEEN", 16.44, 22.94), ("AROUND.", 23.94, 35.44), ("LITERALLY.", 36.56, 50.88)]:
-    paths.append(place(D, w, sz, x0, baseline=19.09, ls=fit_ls(D, w, sz, x1 - x0)))
+# QR 24 mm at x 60-84, y 5-29. Right of it, vertical (reads bottom to top), bottom-aligned with the QR:
+# "MY PRODUCT PASSPORT" in Plex Mono bold, then the plate code in Plex Mono regular, same size.
+QX, QS = 60.0, 24.0
+vsz = fit_size(MB, "MY PRODUCT PASSPORT", 22.5)
+cap = vsz * CAPM
+B1 = 85.9 + cap            # baseline of the first column (ink 85.9 - 87.3)
+B2 = 89.5                  # baseline of the code column (ink ends 10.5 mm from the right edge)
+paths.append(vert_bottom(MB, "MY PRODUCT PASSPORT", vsz, B1, BOT))
+print("vertical size", round(vsz, 3), "cap", round(cap, 2), "col1", round(B1 - cap, 2), "-", round(B1, 2), "col2", round(B2 - cap, 2), "-", B2)
 
-# Body, Plex Mono regular, size from the widest line (ink 46.62 mm); tops measured from the drawing
-body = [("Once made for another purpose,", 21.91), ("now thoughtfully redesigned.", 24.78),
-        ("Good materials deserve a long life.", 28.53), ("And sometimes, another one.", 31.41)]
-sz = fit_size(M, body[2][0], 57.23 - X)
-for t, top in body:
-    paths.append(place(M, t, sz, X, top_ink=top))
-    l, lo, r, hi = ink_box(M, t, sz); print(" body", t[:12], "w", round(r - l, 2), "h", round(hi - lo, 2))
-
-# Tagline, display caps 1.88 mm, baselines 37.97 / 40.47, widths 36.50 / 33.19
-sz = 1.88 / CAPD
-for t, bl, x1 in [("MADE FROM WHAT CAME BEFORE.", 37.97, 47.11), ("MADE FOR WHAT COMES NEXT.", 40.47, 43.80)]:
-    paths.append(place(D, t, sz, X, baseline=bl, ls=fit_ls(D, t, sz, x1 - X)))
-
-# Under the QR: Plex Mono bold caps 1.5 mm
-QX = 63.06   # ink left of the text under the QR (the QR itself starts at 63.0)
-sz = 1.5 / CAPM
-paths.append(place(MB, "SCAN TO DISCOVER", sz, QX, baseline=35.09, ls=fit_ls(MB, "SCAN TO DISCOVER", sz, 84.00 - 63.06)))
-paths.append(place(MB, "MY STORY.", sz, QX, baseline=37.72, ls=fit_ls(MB, "MY STORY.", sz, 74.44 - 63.06)))
-
-# Code glyphs: Plex Mono regular caps 1.5 mm, horizontal, left at QX, baseline 40.22
-csz = 1.5 / CAPM
 glyphs = {}
 for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-":
-    pen = XPen(M.gs, lambda pt: (pt[0] * csz / M.upm, -pt[1] * csz / M.upm))
+    pen = XPen(M.gs, lambda pt: (pt[0] * vsz / M.upm, -pt[1] * vsz / M.upm))
     M.gs[M.glyph(ch)].draw(pen); glyphs[ch] = "".join(pen.out)
-lA = ink_box(M, "A", csz)[0]
-data = {"w": 100, "h": 45, "static": "".join(paths), "logo": logo_d,
-        "qr": {"x": 63.0, "y": 4.5, "s": 26.0},
-        "code": {"x": QX - lA, "baseline": 40.22, "adv": round(M.adv("A") * csz / M.upm + fit_ls(M, "AL-000", csz, 70.75 - 63.06), 4), "glyphs": glyphs},
-        "guide": {"r": 3.0, "holes": [[5, 5], [95, 5], [5, 40], [95, 40]], "hole": 4.0}}
-print("code adv", data["code"]["adv"], "-> AL-2610-482-H ends at", round(QX + 13 * data["code"]["adv"], 2))
-open("/home/claude/another-life-website/netlify/plate-data.mjs", "w").write("// Engraving layout for the 100 x 45 mm steel plate, generated by _source/make_plate.py.\nexport default " + json.dumps(data, separators=(",", ":")) + ";\n")
+lead = ink_box(M, "7", vsz)[0]   # left bearing of a typical first character
+data = {"w": 100, "h": 34, "static": "".join(paths), "logo": logo_d,
+        "qr": {"x": QX, "y": TOP, "s": QS},
+        # code glyphs are horizontal (x along the line, y up negative); the server rotates them:
+        # plate x = bx + gy, plate y = start - (i * adv + gx)
+        "code": {"bx": B2, "start": round(BOT + lead, 4), "adv": round(M.adv("A") * vsz / M.upm, 4), "glyphs": glyphs},
+        "guide": {"r": 3.0, "holes": [[5, 17], [95, 17]], "hole": 4.0, "head": 7.0}}
+print("code adv", data["code"]["adv"], "-> 7K4M-2QXH ink ends near y", round(BOT - 9 * data["code"]["adv"], 2))
+open("/home/claude/another-life-website/netlify/plate-data.mjs", "w").write("// Engraving layout for the 100 x 34 mm steel plate, generated by _source/make_plate.py.\nexport default " + json.dumps(data, separators=(",", ":")) + ";\n")
