@@ -165,7 +165,7 @@
       plEvent: "Add to its story: a repair, a new part, a move", plEventPh: "e.g. Leg replaced, moved to the pool terrace", plEventBtn: "Add",
       plHist: "History · can be added to, never changed", plMade: "Code made", plWood: "Wood", plWs: "Workshop", plLinkedK: "Linked", plApprovedK: "Approved",
       plsMake: "Make new plates", plsMakeP: "One plate per piece of furniture. Each plate gets its own random code, never used again. Pick the wood lot: all plates in the batch then tell that wood's story straight away.",
-      plsLot: "Wood lot", plsLotLater: "Choose later (blank plates)", plsProd: "Product (optional)", plsNoProd: "No product", plsAllProd: "All products", plsAllLots: "All wood", plsNoLot: "No wood yet",
+      plsSpec: "Plate specification for manufacturers (PDF)", plsLot: "Wood lot", plsLotLater: "Choose later (blank plates)", plsProd: "Product (optional)", plsNoProd: "No product", plsAllProd: "All products", plsAllLots: "All wood", plsNoLot: "No wood yet",
       plsSort: ["Newest first", "Oldest first", "Code", "Product", "Wood lot"], plsSel: n => `${n} selected`, plsSelShown: n => `Select all shown (${n})`,
       plsSetLot: "Change wood lot to…", plsSetProd: "Change product to…", plsToBlank: "No wood (blank again)", plsApply: "Apply", plsEdited: n => `${n} plate${n === 1 ? "" : "s"} changed.`,
       plsEditK: "Edit selected", plsWoodOf: l => `Wood: ${l}`, plsByBatch: "By batch", plsByPlate: "Each plate", plsShow: "Show",
@@ -318,7 +318,7 @@
       plEvent: "Tambahkan ke kisahnya: perbaikan, bagian baru, pindah", plEventPh: "mis. Kaki diganti, dipindah ke teras kolam", plEventBtn: "Tambah",
       plHist: "Riwayat · bisa ditambah, tidak bisa diubah", plMade: "Kode dibuat", plWood: "Kayu", plWs: "Bengkel", plLinkedK: "Dihubungkan", plApprovedK: "Disetujui",
       plsMake: "Buat plat baru", plsMakeP: "Satu plat untuk setiap furnitur. Setiap plat mendapat kode acak sendiri yang tidak pernah dipakai lagi. Pilih lot kayunya: semua plat dalam batch langsung menceritakan kisah kayu itu.",
-      plsLot: "Lot kayu", plsLotLater: "Pilih nanti (plat kosong)", plsProd: "Produk (opsional)", plsNoProd: "Tanpa produk", plsAllProd: "Semua produk", plsAllLots: "Semua kayu", plsNoLot: "Belum ada kayu",
+      plsSpec: "Spesifikasi plat untuk produsen (PDF)", plsLot: "Lot kayu", plsLotLater: "Pilih nanti (plat kosong)", plsProd: "Produk (opsional)", plsNoProd: "Tanpa produk", plsAllProd: "Semua produk", plsAllLots: "Semua kayu", plsNoLot: "Belum ada kayu",
       plsSort: ["Terbaru dulu", "Terlama dulu", "Kode", "Produk", "Lot kayu"], plsSel: n => `${n} dipilih`, plsSelShown: n => `Pilih semua yang tampil (${n})`,
       plsSetLot: "Ganti lot kayu ke…", plsSetProd: "Ganti produk ke…", plsToBlank: "Tanpa kayu (kosong lagi)", plsApply: "Terapkan", plsEdited: n => `${n} plat diubah.`,
       plsEditK: "Ubah yang dipilih", plsWoodOf: l => `Kayu: ${l}`, plsByBatch: "Per batch", plsByPlate: "Per plat", plsShow: "Tampilkan",
@@ -1831,6 +1831,7 @@
           <label class="q"><span>${L.plsProd}</span><select id="mkModel" class="sel"><option value="">${L.plsNoProd}</option>${prodOpt(S.mk.model)}</select></label>
           <button class="btn" type="submit" id="mkBtn">${L.plsBtn}</button>
         </form>
+        <a class="staff" href="/passport-app/plate-spec.pdf" target="_blank" rel="noopener" download>${L.plsSpec}</a>
         ${made ? `<div class="label-out"><span class="k">${L.plsMade(made.codes.length)} · ${timeStr(made.set)}</span>
           <button class="btn" type="button" id="mkZip">${L.plsZip}</button><p class="msg" id="mkZipMsg" role="status"></p></div>` : ""}
       </section>` : ""}
