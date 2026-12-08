@@ -223,6 +223,14 @@ export function platePublicView(p, lotsByN = {}) {
     events: (p.log || []).filter(e => e.public).map(e => ({ at: e.at, text: e.text })) };
 }
 
+// The public passport of a wood lot: one QR on every piece made from that wood. Only the story, nothing private.
+export function lotPublicView(l) {
+  const origins = l.origin ? [l.origin] : [];
+  return { kind: "plate", lot: l.n, code: lotLabel(l.n), status: "complete", unsure: !origins.length, origins, origin: l.origin || "",
+    region: [l.place, l.region].filter(Boolean).join(", "), lots: [{ label: lotLabel(l.n), name: l.name || defaultLotName(l), origin: l.origin }],
+    made: null, route: "jakarta-bali", photos: l.publicPhotos === false ? [] : (l.photos || []).slice(0, 9).map(id => `L${l.n}/${id}`), events: [] };
+}
+
 // Staff: everything, including who made, linked and approved it.
 export function plateStaffView(p, lotsByN = {}, workshops = {}) {
   const lots = (p.lots || []).map(n => lotsByN[n]).filter(Boolean);

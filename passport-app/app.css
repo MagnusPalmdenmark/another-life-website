@@ -282,3 +282,5 @@ a.stat:active,a.stat:focus{background:var(--soft)}
   .snav a .sm{font:500 10px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
 }
 .snav-out{margin-left:auto}
+/* the lot's plate (100 x 34 mm) */
+.lotplate{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:100/34;background:#d9d9d6}
