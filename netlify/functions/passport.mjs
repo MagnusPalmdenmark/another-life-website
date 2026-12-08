@@ -29,7 +29,9 @@ async function qrSvg(code) {
 // zone; the plate is the margin) and its code, vertical beside "SCAN FOR LIFE STORY". Units are millimetres.
 // The download is engraving only (black). With guide=true (the on-screen preview) the plate outline, the two
 // screw holes and the 7 mm screw heads are drawn in light grey so the layout can be checked; never in the file.
-async function plateSvg(code, guide = false, link = `HTTPS://${QR_HOST}/${code}`) {
+// The engraving of one plate as paths in mm (y down): the traced wordmark (even-odd) and everything else
+// (text outlines, QR modules, the code) as one nonzero path. Used for the SVG, DXF and EPS files.
+async function plateParts(code, link = `HTTPS://${QR_HOST}/${code}`) {
   const [{ default: qrcode }, { default: P }] = await Promise.all([import("../qrcode.cjs"), import("../plate-data.mjs")]);
   const f = n => (Math.round(n * 1000) / 1000).toString();
   const q = qrcode(0, "Q"); q.addData(link, "Alphanumeric"); q.make();
@@ -44,17 +46,105 @@ async function plateSvg(code, guide = false, link = `HTTPS://${QR_HOST}/${code}`
     }
   }
   // The code reads bottom to top beside the QR: glyph x runs up the plate, glyph y (up = negative) runs left.
-  const C = P.code; let cd = "";
   // A space (as in "LOT 2612-01") keeps its place but draws nothing.
+  const C = P.code; let cd = "";
   [...code].forEach((ch, i) => {
     if (C.glyphs[ch] === undefined) return;
     cd += C.glyphs[ch].replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${f(C.bx + Number(y))} ${f(C.start - i * C.adv - Number(x))}`);
   });
+  return { P, logo: P.logo, main: P.static + qd + cd };
+}
+
+async function plateSvg(code, guide = false, link) {
+  const { P, logo, main } = await plateParts(code, link);
   const G = P.guide;
   const guides = guide ? `<rect x="0.1" y="0.1" width="${P.w - 0.2}" height="${P.h - 0.2}" rx="${G.r}" fill="none" stroke="#c9c9c9" stroke-width="0.2"/>` +
     G.holes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${G.hole / 2}" fill="none" stroke="#c9c9c9" stroke-width="0.2"/>` +
       `<circle cx="${x}" cy="${y}" r="${G.head / 2}" fill="none" stroke="#c9c9c9" stroke-width="0.15" stroke-dasharray="0.6 0.4"/>`).join("") : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${P.w}mm" height="${P.h}mm" viewBox="0 0 ${P.w} ${P.h}"><title>Another Life ${code}</title>${guides}<path fill="#000" fill-rule="evenodd" d="${P.logo}"/><path fill="#000" fill-rule="nonzero" d="${P.static}${qd}${cd}"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${P.w}mm" height="${P.h}mm" viewBox="0 0 ${P.w} ${P.h}"><title>Another Life ${code}</title>${guides}<path fill="#000" fill-rule="evenodd" d="${logo}"/><path fill="#000" fill-rule="nonzero" d="${main}"/></svg>`;
+}
+
+// Path data (M, L, C, Z absolute; h, v relative, as made above) to contours: [[{x, y} | {c: [x1, y1, x2, y2, x, y]}...]].
+function contours(d) {
+  const out = []; let cur = null, x = 0, y = 0;
+  const re = /([MLCZhv])([^MLCZhv]*)/g; let m;
+  while ((m = re.exec(d))) {
+    const a = (m[2].match(/-?\d*\.?\d+(?:e-?\d+)?/g) || []).map(Number);
+    switch (m[1]) {
+      case "M": cur = [{ x: a[0], y: a[1] }]; out.push(cur); x = a[0]; y = a[1]; for (let i = 2; i < a.length; i += 2) { x = a[i]; y = a[i + 1]; cur.push({ x, y }); } break;
+      case "L": for (let i = 0; i < a.length; i += 2) { x = a[i]; y = a[i + 1]; cur.push({ x, y }); } break;
+      case "h": for (const v of a) { x += v; cur.push({ x, y }); } break;
+      case "v": for (const v of a) { y += v; cur.push({ x, y }); } break;
+      case "C": for (let i = 0; i < a.length; i += 6) { cur.push({ c: a.slice(i, i + 6) }); x = a[i + 4]; y = a[i + 5]; } break;
+      case "Z": if (cur && cur.length) { x = cur[0].x; y = cur[0].y; } break;
+    }
+  }
+  return out.filter(c => c.length > 2);
+}
+
+// EPS: real curves, 1 mm = 72/25.4 pt, bounding box = the plate. The wordmark fills even-odd, the rest nonzero.
+async function plateEps(code) {
+  const { P, logo, main } = await plateParts(code);
+  const k = 72 / 25.4, f = n => n.toFixed(4);
+  const path = d => contours(d).map(c => {
+    let s = `${f(c[0].x)} ${f(c[0].y)} m\n`;
+    for (const p of c.slice(1)) s += p.c ? `${p.c.map(f).join(" ")} c\n` : `${f(p.x)} ${f(p.y)} l\n`;
+    return s + "h\n";
+  }).join("");
+  const bw = P.w * k, bh = P.h * k;
+  return `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 ${Math.ceil(bw)} ${Math.ceil(bh)}
+%%HiResBoundingBox: 0 0 ${bw.toFixed(3)} ${bh.toFixed(3)}
+%%Title: Another Life plate ${code} - ${P.w} x ${P.h} mm, marking only
+%%Creator: id.another-life.dk
+%%Pages: 1
+%%EndComments
+/m { moveto } bind def /l { lineto } bind def /c { curveto } bind def /h { closepath } bind def
+gsave
+${k} ${k} scale 0 ${P.h} translate 1 -1 scale
+0 setgray
+newpath
+${path(logo)}eofill
+newpath
+${path(main)}fill
+grestore
+showpage
+%%EOF
+`;
+}
+
+// DXF (R12, ASCII, mm): every contour as a closed polyline on layer MARKING, curves cut into short straight
+// pieces of at most 0.15 mm (on these small letters that stays within about 0.01 mm of the true curve). Laser software fills closed contours; there are no overlaps.
+async function plateDxf(code) {
+  const { P, logo, main } = await plateParts(code);
+  const pts = c => {
+    const o = [{ x: c[0].x, y: c[0].y }];
+    for (const p of c.slice(1)) {
+      if (!p.c) { o.push(p); continue; }
+      const [x0, y0] = [o[o.length - 1].x, o[o.length - 1].y], [x1, y1, x2, y2, x3, y3] = p.c;
+      const len = Math.hypot(x1 - x0, y1 - y0) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x3 - x2, y3 - y2);
+      const n = Math.max(2, Math.ceil(len / 0.15));
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, u = 1 - t;
+        o.push({ x: u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, y: u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3 });
+      }
+    }
+    const last = o[o.length - 1];
+    if (Math.abs(last.x - o[0].x) < 1e-6 && Math.abs(last.y - o[0].y) < 1e-6) o.pop();
+    return o;
+  };
+  const f = n => (Math.round(n * 1000) / 1000).toString();
+  let e = "";
+  for (const c of [...contours(logo), ...contours(main)]) {
+    e += "0\nPOLYLINE\n8\nMARKING\n66\n1\n70\n1\n10\n0.0\n20\n0.0\n30\n0.0\n";
+    for (const p of pts(c)) e += `0\nVERTEX\n8\nMARKING\n10\n${f(p.x)}\n20\n${f(P.h - p.y)}\n`;
+    e += "0\nSEQEND\n8\nMARKING\n";
+  }
+  return `999\nAnother Life plate ${code} - ${P.w} x ${P.h} mm, millimetres, marking only (plate outline and holes are on the specification)\n` +
+    `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n` +
+    `9\n$EXTMIN\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$EXTMAX\n10\n${P.w}\n20\n${P.h}\n30\n0.0\n0\nENDSEC\n` +
+    `0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n1\n0\nLAYER\n2\nMARKING\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n` +
+    `0\nSECTION\n2\nENTITIES\n${e}0\nENDSEC\n0\nEOF\n`;
 }
 
 const json = (data, status = 200) =>
@@ -246,24 +336,27 @@ export default async (req, context) => {
       return new Response(await qrSvg(p.code), { headers: { "content-type": "image/svg+xml", "content-disposition": `inline; filename="${p.code}.svg"`, "cache-control": "public, max-age=31536000, immutable" } });
     }
     if (url.searchParams.has("plate")) {
-      // The engraving file: 100 x 34 mm steel plate layout, all text as outlines, transparent background.
+      // The engraving file: 100 x 34 mm steel plate, marking only, all text as outlines. fmt=svg (default),
+      // dxf or eps: same artwork, for whatever the plate maker's laser software opens.
       const p = anyCode(url.searchParams.get("plate"));
       if (p.error) return json({ error: p.error }, 400);
-      const svg = await plateSvg(p.code, url.searchParams.has("view"));
-      const disp = url.searchParams.has("view") ? "inline" : "attachment";
+      const view = url.searchParams.has("view"), fmt = ["dxf", "eps"].includes(url.searchParams.get("fmt")) ? url.searchParams.get("fmt") : "svg";
+      const body = fmt === "dxf" ? await plateDxf(p.code) : fmt === "eps" ? await plateEps(p.code) : await plateSvg(p.code, view);
+      const type = { svg: "image/svg+xml", dxf: "application/dxf", eps: "application/postscript" }[fmt];
+      let name;
       if (p.plate) {
         // Plates: Plate_7K4M-2QXH_2026-11-10_engrave.svg (the day the code was made)
         const pl = await db.get(plateKey(p.key), { type: "json" });
         const day = pl && pl.made ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(pl.made)) : "";
-        const name = ["Plate", p.code, day, "engrave"].filter(Boolean).join("_") + ".svg";
-        return new Response(svg, { headers: { "content-type": "image/svg+xml", "content-disposition": `${disp}; filename="${name}"`, "cache-control": "no-store" } });
+        name = ["Plate", p.code, day, "engrave"].filter(Boolean).join("_");
+      } else {
+        // File name with product and date, e.g. Sun-Lounger_AL-2610-976-B_2026-10-27_engrave.svg
+        const b = await db.get(`batch/${p.code}`, { type: "json" });
+        const product = b ? String(b.model || "").replace(/^The\s+/i, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
+        const day = b && b.made ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(b.made)) : "";
+        name = [product, p.code, day, "engrave"].filter(Boolean).join("_");
       }
-      // File name with product and date, e.g. Sun-Lounger_AL-2610-976-B_2026-10-27_engrave.svg
-      const b = await db.get(`batch/${p.code}`, { type: "json" });
-      const product = b ? String(b.model || "").replace(/^The\s+/i, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
-      const day = b && b.made ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(b.made)) : "";
-      const name = [product, p.code, day, "engrave"].filter(Boolean).join("_") + ".svg";
-      return new Response(svg, { headers: { "content-type": "image/svg+xml", "content-disposition": `${disp}; filename="${name}"`, "cache-control": "no-store" } });
+      return new Response(body, { headers: { "content-type": type, "content-disposition": `${view && fmt === "svg" ? "inline" : "attachment"}; filename="${name}.${fmt}"`, "cache-control": "no-store" } });
     }
     if (url.searchParams.has("lphoto")) {
       // Lot photos are public only when the lot allows it; staff and the export key always see them.
@@ -349,6 +442,13 @@ export default async (req, context) => {
       return json({ lot: lotView(l, await workshopNames(db), [...batches.map(b => b.code), ...plates.map(p => p.code)]),
         batches: batches.map(b => ({ code: b.code, model: b.model, qty: b.qty, made: b.made })),
         plates: plates.map(p => ({ code: p.code, status: p.status, linked: p.linked, linkedBy: p.linkedBy || null })) });
+    }
+    if (url.searchParams.has("share")) {
+      // A plate maker's download link: the plate codes of one batch (or a selection). No login; the token is the key.
+      const tok = String(url.searchParams.get("share") || "");
+      const sh = /^[A-Za-z0-9_-]{16,40}$/.test(tok) ? await db.get(`share/${tok}`, { type: "json" }) : null;
+      if (!sh || Date.parse(sh.expires) < Date.now()) return json({ error: "none" }, 404);
+      return json({ codes: sh.codes, label: sh.label || "", created: sh.created, expires: sh.expires });
     }
     if (url.searchParams.has("trash")) {
       // Admin: deleted plates, kept as a backup so they can be put back.
@@ -876,6 +976,15 @@ export default async (req, context) => {
       await db.setJSON(to, pl); await db.delete(from); done++;
     }
     return json({ done });
+  }
+  if (body.action === "share-plates") {
+    // Admin: a link for the plate maker to download these plates' engraving files himself. Valid 90 days.
+    const codes = [...new Set((Array.isArray(body.codes) ? body.codes : []).map(c => parsePlate(c)).filter(p => !p.error).map(p => p.code))].slice(0, 2000);
+    if (!codes.length) return json({ error: "codes" }, 400);
+    const token = randomToken(18), now = new Date();
+    await db.setJSON(`share/${token}`, { codes, label: String(body.label || "").replace(/[\u0000-\u001f<>]/g, " ").slice(0, 80), created: now.toISOString(), by: me.name,
+      expires: new Date(now.getTime() + 90 * 864e5).toISOString() });
+    return json({ token, expires: new Date(now.getTime() + 90 * 864e5).toISOString() }, 201);
   }
   if (body.action === "edit-plates") {
     // Admin: change many plates at once. lot: a lot number (plates become linked and public with that wood)
