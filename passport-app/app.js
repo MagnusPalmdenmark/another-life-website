@@ -166,7 +166,9 @@
       plHist: "History · can be added to, never changed", plMade: "Code made", plWood: "Wood", plWs: "Workshop", plLinkedK: "Linked", plApprovedK: "Approved",
       plsMake: "Make new plates", plsMakeP: "Makes new blank codes. Each code is random and never used again. Download the engraving files and send them to the plate maker.",
       plsCount: "How many plates?", plsBtn: "Make plates", plsMade: n => `${n} new plates made`, plsZip: "Download their engraving files (ZIP)",
-      plsCols: ["Plate", "Status", "Wood", "Workshop", "Code made", "Linked"], plsSearch: "Search plate or lot", plsAll: "All", plsNone: "No plates match.",
+      plsCols: ["Plate", "Status", "Wood", "Workshop", "Code made", "Linked"],
+      plsShow: "Show plates", plsByBatch: "By batch", plsByPlate: "Each plate", plsBatchesOf: (n, t) => `${n} of ${t} batches`,
+      plsBatch: (n, when, by) => `${n} plate${n === 1 ? "" : "s"} · made ${when}${by ? ` by ${by}` : ""}`, plsBatchZip: "Download engraving files (ZIP)", plsList: "Show plates", plsHide: "Hide plates", plsSearch: "Search plate or lot", plsAll: "All", plsNone: "No plates match.",
       plsOf: (n, t) => `${n} of ${t} plates`, plsBlankLeft: n => `${n} blank plate${n === 1 ? "" : "s"} left`,
       stBl: "Blank plates", stWait: "Waiting for approval", stPub: "Public passports",
       toApprove: "To approve", toApproveP: "Plates linked by the workshop. Check the wood, then approve.", toApproveNone: "Nothing to approve.",
@@ -308,6 +310,8 @@
       plsMake: "Buat plat baru", plsMakeP: "Membuat kode kosong baru. Setiap kode acak dan tidak pernah dipakai lagi. Unduh file grafir dan kirim ke pembuat plat.",
       plsCount: "Berapa plat?", plsBtn: "Buat plat", plsMade: n => `${n} plat baru dibuat`, plsZip: "Unduh file grafirnya (ZIP)",
       plsCols: ["Plat", "Status", "Kayu", "Bengkel", "Kode dibuat", "Dihubungkan"], plsSearch: "Cari plat atau lot", plsAll: "Semua", plsNone: "Tidak ada plat yang cocok.",
+      plsShow: "Tampilkan plat", plsByBatch: "Per batch", plsByPlate: "Per plat", plsBatchesOf: (n, t) => `${n} dari ${t} batch`,
+      plsBatch: (n, when, by) => `${n} plat · dibuat ${when}${by ? ` oleh ${by}` : ""}`, plsBatchZip: "Unduh file grafir (ZIP)", plsList: "Lihat plat", plsHide: "Sembunyikan plat",
       plsOf: (n, t) => `${n} dari ${t} plat`, plsBlankLeft: n => `${n} plat kosong tersisa`,
       stBl: "Plat kosong", stWait: "Menunggu persetujuan", stPub: "Paspor publik",
       toApprove: "Perlu disetujui", toApproveP: "Plat yang dihubungkan bengkel. Periksa kayunya, lalu setujui.", toApproveNone: "Tidak ada yang perlu disetujui.",
@@ -634,7 +638,7 @@
         <p class="msg" id="plMsg" role="status"></p>
       </section>
 `;
-    app.querySelectorAll("[data-st]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); plState.status = a.dataset.st; allPlates = null; go("plates"); }));
+    app.querySelectorAll("[data-st]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); plState.status = a.dataset.st; plState.group = "plate"; allPlates = null; go("plates"); }));
     $("#dlAll").addEventListener("click", downloadEverything);
     $("#dlPlates").addEventListener("click", downloadPlates);
     if (link) {
@@ -1826,7 +1830,7 @@
   }
 
   // Every plate. Admin also makes new ones here.
-  let allPlates = null, plState = { q: "", status: "", made: null, msg: "" };
+  let allPlates = null, plState = { q: "", status: "", made: null, msg: "", group: null, open: {} };
   async function viewPlates(langOnly) {
     const L = t();
     document.title = L.navPl + " · Another Life Passport";
@@ -1839,6 +1843,9 @@
       allPlates = res.data;
     }
     const plates = allPlates.plates, made = plState.made;
+    // Plates made together (one "Make plates" press) share the same set time; older plates without one stand alone.
+    if (!plState.group) plState.group = who.admin ? "batch" : "plate";
+    const grp = plState.group;
     app.innerHTML = `
       <section>
         <h1>${L.navPl}</h1>
@@ -1858,14 +1865,17 @@
           <input type="text" id="plQ" placeholder="${L.plsSearch}" value="${esc(plState.q)}" aria-label="${L.plsSearch}">
           <select id="plS" aria-label="${L.stCol}"><option value="">${L.plsAll}</option>${["blank", "linked", "public"].map(st => `<option value="${st}" ${plState.status === st ? "selected" : ""}>${esc(L["st_" + st])}</option>`).join("")}</select>
         </div>
+        <div class="toggle" role="group" aria-label="${L.plsShow}"><button type="button" data-grp="batch" aria-pressed="${grp === "batch"}">${L.plsByBatch}</button><button type="button" data-grp="plate" aria-pressed="${grp === "plate"}">${L.plsByPlate}</button></div>
         <p class="fine" id="plSum"></p>
-        <div class="ab-wrap"><table class="ab-table"><thead><tr>${L.plsCols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody id="plBody"></tbody></table></div>
+        <div class="recent" id="plBatches"${grp === "batch" ? "" : " hidden"}></div>
+        <div class="ab-wrap"${grp === "plate" ? "" : " hidden"}><table class="ab-table"><thead><tr>${L.plsCols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody id="plBody"></tbody></table></div>
       </section>`;
     plState.msg = "";
     const draw = () => {
       const q = plState.q.trim().toUpperCase().replace(/\s+/g, "");
       const rows = plates.filter(p => (!plState.status || p.status === plState.status) &&
         (!q || p.code.replace("-", "").includes(q.replace("-", "")) || (p.lotInfo || []).some(l => l.label.replace(/\s/g, "").includes(q) || String(l.n).includes(q.replace(/\D/g, "") || "x"))));
+      if (plState.group === "batch") return drawBatches(rows);
       $("#plSum").textContent = L.plsOf(rows.length, plates.length);
       $("#plBody").innerHTML = rows.length ? rows.slice(0, 500).map(p => `<tr>
         <td data-l="${L.plsCols[0]}"><a class="ab-code" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}">${rows.length <= 200 ? `<span class="ab-qr">${qrSvg(p.code, false)}</span>` : ""}${esc(p.code)}</a></td>
@@ -1876,6 +1886,36 @@
         <td data-l="${L.plsCols[5]}">${p.linked ? `${dateStr(p.linked)}${p.linkedBy ? `<br><small>${esc(p.linkedBy)}</small>` : ""}` : "–"}</td></tr>`).join("")
         : `<tr><td colspan="6" class="fine">${L.plsNone}</td></tr>`;
     };
+    const batchesOf = list => {
+      const m = new Map();
+      list.forEach(p => { const k = p.set || p.made || p.code; if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+      return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    };
+    const allBatches = batchesOf(plates);
+    // A batch shows when any of its plates matches the search and status; the count and the ZIP are always the whole batch.
+    const drawBatches = rows => {
+      const hit = new Set(rows.map(p => p.code));
+      const shown = allBatches.filter(([, ps]) => ps.some(p => hit.has(p.code)));
+      $("#plSum").textContent = L.plsBatchesOf(shown.length, allBatches.length);
+      $("#plBatches").innerHTML = shown.length ? shown.map(([k, ps]) => {
+        const counts = ["blank", "linked", "public"].map(st => [st, ps.filter(p => p.status === st).length]).filter(([, n]) => n).map(([st, n]) => `${n} ${esc(L["st_" + st]).toLowerCase()}`).join(" · ");
+        const open = plState.open[k];
+        return `<div class="rrow" style="grid-template-columns:1fr">
+          <div><b>${esc(L.plsBatch(ps.length, ps[0].set || ps[0].made ? timeStr(ps[0].set || ps[0].made) : "–", ps[0].madeBy || ""))}</b><br><small>${counts}</small></div>
+          <div class="acts" style="justify-content:flex-start">${who.admin ? `<button type="button" class="linkish" data-bzip="${esc(k)}">${L.plsBatchZip}</button>` : ""}<button type="button" class="linkish" data-bopen="${esc(k)}">${open ? L.plsHide : L.plsList}</button></div>
+          <p class="msg" data-bmsg="${esc(k)}" role="status"></p>
+          ${open ? `<div class="chips">${ps.slice().sort((a, b) => a.code.localeCompare(b.code)).map(p => `<a class="chip" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}"><b>${esc(p.code)}</b>${p.status === "blank" ? "" : `<small>${esc(L["st_" + p.status])}</small>`}</a>`).join("")}</div>` : ""}
+        </div>`;
+      }).join("") : `<p class="fine" style="padding:12px 0">${L.plsNone}</p>`;
+      const byKey = new Map(allBatches);
+      $("#plBatches").querySelectorAll("[data-bopen]").forEach(b => b.addEventListener("click", () => { plState.open[b.dataset.bopen] = !plState.open[b.dataset.bopen]; draw(); }));
+      $("#plBatches").querySelectorAll("[data-bzip]").forEach(b => b.addEventListener("click", () => {
+        const ps = byKey.get(b.dataset.bzip) || [];
+        const when = ps[0] && (ps[0].set || ps[0].made), day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(when ? new Date(when) : new Date());
+        zipPlates(ps.map(p => p.code), b, $("#plBatches").querySelector(`[data-bmsg="${CSS.escape(b.dataset.bzip)}"]`), `another-life-plates_${day}_${ps.length}.zip`);
+      }));
+    };
+    app.querySelectorAll("[data-grp]").forEach(b => b.addEventListener("click", () => { plState.group = b.dataset.grp; viewPlates(true); }));
     $("#plQ").addEventListener("input", e => { plState.q = e.target.value; draw(); });
     $("#plS").addEventListener("change", e => { plState.status = e.target.value; draw(); });
     draw();
@@ -1892,7 +1932,7 @@
     const zb = $("#mkZip"); if (zb) zb.addEventListener("click", () => zipPlates(made.codes, zb, $("#mkZipMsg")));
   }
   // Engraving files for a list of plate codes, in one ZIP.
-  async function zipPlates(codes, btn, msg) {
+  async function zipPlates(codes, btn, msg, name) {
     const L = t(); btn.disabled = true; const files = [];
     for (let i = 0; i < codes.length; i++) {
       msg.textContent = L.dlBusy(i + 1, codes.length);
@@ -1903,7 +1943,7 @@
       } catch (e) {}
     }
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(makeZip(files)); a.download = `another-life-plates-${new Date().toISOString().slice(0, 10)}.zip`;
+    a.href = URL.createObjectURL(makeZip(files)); a.download = name || `another-life-plates-${new Date().toISOString().slice(0, 10)}.zip`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     msg.textContent = L.plDone(files.length); btn.disabled = false;
   }
