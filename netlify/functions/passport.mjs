@@ -1,6 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import { parseCode, makeCode, yymmNow, validateBatch, validateDetails, statusOf, publicView, staffView, lotKey, lotLabel, parseLotId, validateLot, defaultLotName, lotView, applyLots, validateMaterial, docType, cleanDocName, docView, MAX_DOC_BYTES, DOC_TYPES, makeToken, checkToken, safeEqual, randomToken, sha256, cleanName,
-  PLATE_ALPHA, makePlate, parsePlate, plateKey, platePublicView, plateStaffView } from "../passport-core.mjs";
+  PLATE_ALPHA, makePlate, parsePlate, plateKey, platePublicView, plateStaffView, lotPublicView } from "../passport-core.mjs";
 
 const ADMIN_COOKIE = "al_admin";   // signed with ADMIN_KEY, 30 days
 const DEVICE_COOKIE = "al_device"; // personal phone key from an invite link
@@ -29,10 +29,10 @@ async function qrSvg(code) {
 // zone; the plate is the margin) and its code, vertical beside "SCAN FOR LIFE STORY". Units are millimetres.
 // The download is engraving only (black). With guide=true (the on-screen preview) the plate outline, the two
 // screw holes and the 7 mm screw heads are drawn in light grey so the layout can be checked; never in the file.
-async function plateSvg(code, guide = false) {
+async function plateSvg(code, guide = false, link = `HTTPS://${QR_HOST}/${code}`) {
   const [{ default: qrcode }, { default: P }] = await Promise.all([import("../qrcode.cjs"), import("../plate-data.mjs")]);
   const f = n => (Math.round(n * 1000) / 1000).toString();
-  const q = qrcode(0, "Q"); q.addData(`HTTPS://${QR_HOST}/${code}`, "Alphanumeric"); q.make();
+  const q = qrcode(0, "Q"); q.addData(link, "Alphanumeric"); q.make();
   const n = q.getModuleCount(), m = P.qr.s / n; let qd = "";
   for (let r = 0; r < n; r++) {
     let c = 0;
@@ -45,7 +45,9 @@ async function plateSvg(code, guide = false) {
   }
   // The code reads bottom to top beside the QR: glyph x runs up the plate, glyph y (up = negative) runs left.
   const C = P.code; let cd = "";
-  [...code].filter(ch => C.glyphs[ch] !== undefined).forEach((ch, i) => {
+  // A space (as in "LOT 2612-01") keeps its place but draws nothing.
+  [...code].forEach((ch, i) => {
+    if (C.glyphs[ch] === undefined) return;
     cd += C.glyphs[ch].replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${f(C.bx + Number(y))} ${f(C.start - i * C.adv - Number(x))}`);
   });
   const G = P.guide;
@@ -214,6 +216,26 @@ export default async (req, context) => {
       const b = await db.get(`batch/${p.code}`, { type: "json" });
       if (!b) return json({ error: "none" }, 404);
       return json({ batch: publicView(applyLots(b, await lotsFor(db, b))) });
+    }
+    if (url.searchParams.has("lotpass")) {
+      // The public passport of a wood lot: what anyone sees when they scan the plate on a piece made from it.
+      const n = parseLotId(url.searchParams.get("lotpass"));
+      const l = n == null ? null : await db.get(lotKey(n), { type: "json" });
+      if (!l) return json({ error: "none" }, 404);
+      return json({ plate: lotPublicView(l) });
+    }
+    if (url.searchParams.has("lotplate")) {
+      // The engraving file for a wood lot: the same plate goes on every piece made from it. Staff only.
+      if (!(await whoAmI(db, context))) return json({ error: "auth" }, 401);
+      const n = parseLotId(url.searchParams.get("lotplate"));
+      const l = n == null ? null : await db.get(lotKey(n), { type: "json" });
+      if (!l) return json({ error: "none" }, 404);
+      const no = String(n).length === 6 ? String(n).slice(0, 4) + "-" + String(n).slice(4) : String(n);
+      const view = url.searchParams.has("view");
+      // Once the file is downloaded the QR may be engraved, so the lot keeps its number from then on (see renumber-lot).
+      if (!view && !l.plateFile) await db.setJSON(lotKey(n), { ...l, plateFile: new Date().toISOString() });
+      const svg = await plateSvg(`LOT ${no}`, view, `HTTPS://${QR_HOST}/LOT/${n}`);
+      return new Response(svg, { headers: { "content-type": "image/svg+xml", "content-disposition": `${view ? "inline" : "attachment"}; filename="Lot_${no}_plate_engrave.svg"`, "cache-control": "no-store" } });
     }
     if (url.searchParams.has("photo")) {
       const [c, id] = String(url.searchParams.get("photo")).split("/");
@@ -778,6 +800,7 @@ export default async (req, context) => {
     const n = parseLotId(body.n);
     const lot = n == null ? null : await db.get(lotKey(n), { type: "json" });
     if (!lot) return json({ error: "none" }, 404);
+    if (lot.plateFile) return json({ error: "lot-used" }, 409);
     if ((await readAll(db, "batch/")).some(b => (b.lots || []).includes(n)) || (await readAll(db, "plate/")).some(p => (p.lots || []).includes(n))) return json({ error: "lot-used" }, 409);
     for (let tries = 0; tries < 40; tries++) {
       const m = lotNumber(lot.arrived);
@@ -836,6 +859,20 @@ export default async (req, context) => {
     const token = await newInvite(db, user);
     await db.setJSON(`users/${user.id}`, user);
     return json({ user: userView(user), token });
+  }
+  if (body.action === "delete-plates") {
+    // Admin: delete single plates that are not on furniture yet (blank or waiting). Public plates are never deleted.
+    const codes = Array.isArray(body.codes) ? body.codes.slice(0, 2000) : [];
+    let deleted = 0, kept = 0;
+    for (const c of codes) {
+      const pp = parsePlate(c); if (pp.error) continue;
+      const pl = await db.get(plateKey(pp.key), { type: "json" });
+      if (!pl) continue;
+      if (pl.status === "public") { kept++; continue; }
+      for (const id of pl.photos || []) await db.delete(`pphoto/${pp.key}/${id}`);
+      await db.delete(plateKey(pp.key)); deleted++;
+    }
+    return json({ deleted, kept });
   }
   if (body.action === "make-plates") {
     // New blank plates: random codes, never reused. Each keeps the exact time it was made.

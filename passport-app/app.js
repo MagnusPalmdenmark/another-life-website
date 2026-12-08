@@ -67,7 +67,7 @@
       started: m => `This ${m.replace(/^The /, "")} started as a tree.`,
       s1: "Decades of slow growth.",
       s2: { house: "Held up a home.", bridge: "Carried people across.", boat: "Went out to sea.", other: "Already did one job." },
-      s3: (by, d) => `Remade${by ? ` by ${by}` : ""} in Jakarta, ${d}.`,
+      s3: (by, d) => `Remade${by ? ` by ${by}` : ""} in Jakarta${d ? `, ${d}` : ""}.`,
       s4: "Ready to be repaired, rebuilt or passed on.",
       beforeK: m => `Before it became ${m}`, seeOn: m => `See ${m} on another-life.dk`,
       qPh: "Photos of the wood before (optional)", qPhHint: "What it was: the house, bridge or boat. Up to 6 photos.",
@@ -95,11 +95,11 @@
       ovT: "Overview", stB: "Batches", stP: "Pieces", stD: "Waiting for details",
       drT: "Waiting for details", drP: "These codes are made and can be engraved. The workshop still needs to add where the wood came from.",
       drNone: "Nothing waiting. Every batch has its story.", fillIn: "Fill in",
-      wsT: "Workshops", wsP: "Each workshop only sees the plates it linked and its own wood lots. Add the people who work there.",
+      wsT: "Workshops", wsP: "Each workshop only sees its own wood lots. Add the people who work there.",
       wsAdd: "Add a workshop", wsName: "Workshop name, e.g. Jakarta workshop", wsCreate: "Add workshop",
       wsNone: "No workshops yet. Add one, then add the people who work there.",
-      wsSum: (b, d) => `${b} plate${b === 1 ? "" : "s"} linked${d ? ` · ${d} waiting for approval` : ""}`,
-      wsNoPeople: "No one here yet.", noWs: "Not in a workshop", noWsP: "Sees only the batches they made themselves.",
+      wsSum: (o, u) => `${o} wood lot${o === 1 ? "" : "s"} in stock${u ? ` · ${u} used up` : ""}`,
+      wsNoPeople: "No one here yet.", noWs: "Not in a workshop", noWsP: "Sees only the wood lots they added themselves.",
       qWs: "Which workshop?", wsPick: "Workshop", wsNoneOpt: "No workshop", adAddTo: n => `Add a person to ${n}`,
       stDraft: "Draft", stDone: "Complete", stCol: "Status", wsCol: "Workshop", abAllS: "All statuses", abOnlyD: "Drafts only",
       woodLater: "Don't know the wood yet? Leave it empty. The code is saved as a draft, and the wood can be added later.",
@@ -114,7 +114,7 @@
       dLead: m => `${m} is made from reclaimed teak: wood that has already lived one life, as part of a house, a bridge or a boat. Before that, it was a teak tree growing for decades.`,
       dS2h: "A house, a bridge or a boat", dS2: "Its first life, before the workshop.", dS3: "Remade by hand in Jakarta.",
       // wood lots
-      lotsT: "Wood lots", lotsP: "Every delivery of reclaimed wood gets a lot number. Print the tag and fix it to the stack. When furniture is made, pick the lot number from the tag.",
+      lotsT: "Wood lots", lotsP: "Every delivery of reclaimed wood gets a lot number. Print the tag and fix it to the stack. Every piece made from that wood gets the same steel plate: download the plate file on the lot page.",
       lotsLink: "Wood lots", lotNew: "New wood lot", lotNewP: "Register wood when it arrives. You get a number to print and put on the stack.",
       lotSrc: "What was the wood?", lotPlace: "Where it came from: village or town", lotPlacePh: "e.g. Jepara", lotRegion: "Region", lotRegionPh: "e.g. Central Java",
       lotSupplier: "Bought from (internal)", lotArrived: "Arrived", lotVolume: "How much (e.g. 2 m³, 40 beams)", lotGps: "Location of the source (internal, optional)", lotGpsBtn: "Use my location",
@@ -169,6 +169,13 @@
       plsCols: ["Plate", "Status", "Wood", "Workshop", "Code made", "Linked"], plsSearch: "Search plate or lot", plsAll: "All", plsNone: "No plates match.",
       plsOf: (n, t) => `${n} of ${t} plates`, plsBlankLeft: n => `${n} blank plate${n === 1 ? "" : "s"} left`,
       stBl: "Blank plates", stWait: "Waiting for approval", stPub: "Public passports",
+      stOpen: "Wood lots in stock", stUsed: "Used up", allLotsBig: "See all wood lots",
+      lpT: "Plate for this wood", lpP: "One plate for every piece made from this wood. Its QR code opens this wood's story. Download the file and order as many plates as there are pieces.",
+      lpBtn: "Download plate file (SVG)", lpView: "See the public passport",
+      oldT: "Old single plates", oldP: n => `${n} plate${n === 1 ? "" : "s"} from the old one-code-per-piece system. Plates are now made per wood lot.`, oldOpen: "Manage old plates",
+      oldH: "Old single plates", oldIntro: "Plates from the old system, one code per piece. Select the ones you don't need and delete them. Plates already on furniture (public) can't be deleted, so their QR codes keep working.",
+      oldAll: "Select all", oldNone: "Select none", oldDel: n => `Delete ${n} selected`, oldQ: n => `Delete ${n} plate${n === 1 ? "" : "s"}? This can't be undone.`,
+      oldYes: "Yes, delete", oldNo: "Cancel", oldDone: n => `${n} deleted.`, oldEmpty: "No old plates left.", oldPub: "On furniture",
       toApprove: "To approve", toApproveP: "Plates linked by the workshop. Check the wood, then approve.", toApproveNone: "Nothing to approve.",
       newPlatesBig: "Make new plates", allPlatesBig: "See all plates", lotPlates: "Plates linked to this lot",
       err_plate_public: "This plate is approved. Only Another Life can change it.", err_plate_linked: "This plate was already linked by another workshop.",
@@ -213,7 +220,7 @@
       started: m => `${m.replace(/^The /, "")} ini berawal dari sebatang pohon.`,
       s1: "Tumbuh perlahan selama puluhan tahun.",
       s2: { house: "Menopang sebuah rumah.", bridge: "Dilalui orang untuk menyeberang.", boat: "Pernah berlayar di laut.", other: "Sudah pernah dipakai." },
-      s3: (by, d) => `Dibuat ulang${by ? ` oleh ${by}` : ""} di Jakarta, ${d}.`,
+      s3: (by, d) => `Dibuat ulang${by ? ` oleh ${by}` : ""} di Jakarta${d ? `, ${d}` : ""}.`,
       s4: "Siap diperbaiki, dirakit ulang, atau diwariskan.",
       beforeK: m => `Sebelum menjadi ${m}`, seeOn: m => `Lihat ${m} di another-life.dk`,
       qPh: "Foto kayu sebelumnya (opsional)", qPhHint: "Asalnya: rumah, jembatan, atau perahu. Maksimal 6 foto.",
@@ -240,11 +247,11 @@
       ovT: "Ringkasan", stB: "Batch", stP: "Produk", stD: "Menunggu detail",
       drT: "Menunggu detail", drP: "Kode-kode ini sudah dibuat dan bisa digrafir. Bengkel masih perlu mengisi asal kayunya.",
       drNone: "Tidak ada yang menunggu. Setiap batch sudah punya kisahnya.", fillIn: "Isi",
-      wsT: "Bengkel", wsP: "Setiap bengkel hanya melihat plat yang dihubungkannya dan lot kayunya sendiri. Tambahkan orang yang bekerja di sana.",
+      wsT: "Bengkel", wsP: "Setiap bengkel hanya melihat lot kayunya sendiri. Tambahkan orang yang bekerja di sana.",
       wsAdd: "Tambah bengkel", wsName: "Nama bengkel, mis. Bengkel Jakarta", wsCreate: "Tambah bengkel",
       wsNone: "Belum ada bengkel. Tambahkan satu, lalu tambahkan orang yang bekerja di sana.",
-      wsSum: (b, d) => `${b} plat dihubungkan${d ? ` · ${d} menunggu persetujuan` : ""}`,
-      wsNoPeople: "Belum ada orang di sini.", noWs: "Belum masuk bengkel", noWsP: "Hanya melihat batch yang dibuatnya sendiri.",
+      wsSum: (o, u) => `${o} lot kayu tersedia${u ? ` · ${u} sudah habis` : ""}`,
+      wsNoPeople: "Belum ada orang di sini.", noWs: "Belum masuk bengkel", noWsP: "Hanya melihat lot kayu yang ditambahkannya sendiri.",
       qWs: "Bengkel yang mana?", wsPick: "Bengkel", wsNoneOpt: "Tanpa bengkel", adAddTo: n => `Tambah orang ke ${n}`,
       stDraft: "Draf", stDone: "Lengkap", stCol: "Status", wsCol: "Bengkel", abAllS: "Semua status", abOnlyD: "Hanya draf",
       woodLater: "Belum tahu asal kayunya? Kosongkan saja. Kode disimpan sebagai draf, dan detailnya bisa diisi nanti.",
@@ -257,7 +264,7 @@
       err_workshop: "Bengkel itu sudah tidak ada.",
       dLead: m => `${m} dibuat dari kayu jati daur ulang: kayu yang sudah menjalani satu kehidupan, sebagai bagian dari rumah, jembatan, atau perahu. Sebelumnya, ia adalah pohon jati yang tumbuh selama puluhan tahun.`,
       dS2h: "Rumah, jembatan, atau perahu", dS2: "Kehidupan pertamanya, sebelum ke bengkel.", dS3: "Dibuat ulang dengan tangan di Jakarta.",
-      lotsT: "Lot kayu", lotsP: "Setiap kiriman kayu bekas mendapat nomor lot. Cetak labelnya dan pasang di tumpukan kayu. Saat membuat furnitur, pilih nomor lot dari label itu.",
+      lotsT: "Lot kayu", lotsP: "Setiap kiriman kayu bekas mendapat nomor lot. Cetak labelnya dan pasang di tumpukan kayu. Setiap produk dari kayu itu mendapat plat baja yang sama: unduh file platnya di halaman lot.",
       lotsLink: "Lot kayu", lotNew: "Lot kayu baru", lotNewP: "Catat kayu saat tiba. Anda mendapat nomor untuk dicetak dan dipasang di tumpukan.",
       lotSrc: "Kayunya dulu apa?", lotPlace: "Asalnya: desa atau kota", lotPlacePh: "mis. Jepara", lotRegion: "Wilayah", lotRegionPh: "mis. Jawa Tengah",
       lotSupplier: "Dibeli dari (internal)", lotArrived: "Tiba", lotVolume: "Berapa banyak (mis. 2 m³, 40 balok)", lotGps: "Lokasi asal kayu (internal, opsional)", lotGpsBtn: "Pakai lokasi saya",
@@ -310,6 +317,13 @@
       plsCols: ["Plat", "Status", "Kayu", "Bengkel", "Kode dibuat", "Dihubungkan"], plsSearch: "Cari plat atau lot", plsAll: "Semua", plsNone: "Tidak ada plat yang cocok.",
       plsOf: (n, t) => `${n} dari ${t} plat`, plsBlankLeft: n => `${n} plat kosong tersisa`,
       stBl: "Plat kosong", stWait: "Menunggu persetujuan", stPub: "Paspor publik",
+      stOpen: "Lot kayu tersedia", stUsed: "Sudah habis", allLotsBig: "Lihat semua lot kayu",
+      lpT: "Plat untuk kayu ini", lpP: "Satu plat untuk setiap produk yang dibuat dari kayu ini. Kode QR-nya membuka kisah kayu ini. Unduh filenya dan pesan plat sebanyak jumlah produk.",
+      lpBtn: "Unduh file plat (SVG)", lpView: "Lihat paspor publik",
+      oldT: "Plat tunggal lama", oldP: n => `${n} plat dari sistem lama (satu kode per produk). Plat sekarang dibuat per lot kayu.`, oldOpen: "Kelola plat lama",
+      oldH: "Plat tunggal lama", oldIntro: "Plat dari sistem lama, satu kode per produk. Pilih yang tidak diperlukan lalu hapus. Plat yang sudah terpasang di furnitur (publik) tidak bisa dihapus, jadi kode QR-nya tetap berfungsi.",
+      oldAll: "Pilih semua", oldNone: "Batalkan pilihan", oldDel: n => `Hapus ${n} yang dipilih`, oldQ: n => `Hapus ${n} plat? Ini tidak bisa dibatalkan.`,
+      oldYes: "Ya, hapus", oldNo: "Batal", oldDone: n => `${n} dihapus.`, oldEmpty: "Tidak ada plat lama lagi.", oldPub: "Di furnitur",
       toApprove: "Perlu disetujui", toApproveP: "Plat yang dihubungkan bengkel. Periksa kayunya, lalu setujui.", toApproveNone: "Tidak ada yang perlu disetujui.",
       newPlatesBig: "Buat plat baru", allPlatesBig: "Lihat semua plat", lotPlates: "Plat yang terhubung ke lot ini",
       err_plate_public: "Plat ini sudah disetujui. Hanya Another Life yang bisa mengubahnya.", err_plate_linked: "Plat ini sudah dihubungkan oleh bengkel lain.",
@@ -402,6 +416,10 @@
     if (p.toLowerCase() === "lots") return { view: "lots" };
     let lm = p.match(/^lot\/([\d-]+)\/tag$/i);
     if (lm) return { view: "tag", n: Number(lm[1].replace(/-/g, "")) };
+    lm = p.match(/^lot\/([\d-]+)\/passport$/i);
+    if (lm) return { view: "lotpass", n: Number(lm[1].replace(/-/g, "")) };
+    lm = p.match(/^lot\/([\d-]+)\/repair$/i);
+    if (lm) return { view: "repair", code: "LOT " + lotNo(Number(lm[1].replace(/-/g, ""))), lot: Number(lm[1].replace(/-/g, "")) };
     lm = p.match(/^lot\/([\d-]+)$/i);
     if (lm) return { view: "lot", n: Number(lm[1].replace(/-/g, "")) };
     const m = p.match(/^(.+)\/repair$/i);
@@ -430,7 +448,7 @@
   let current = null, cache = {}, form = null, who = {};
 
   // One staff menu, always in the same place (under the logo), on every staff page.
-  const NAV_OF = { admin: "admin", link: "link", plate: "plates", plates: "plates", factory: "plates", edit: "plates", batches: "plates", lots: "lots", lot: "lots", tag: "lots" };
+  const NAV_OF = { admin: "admin", link: "lots", plate: "admin", plates: "admin", factory: "plates", edit: "plates", batches: "plates", lots: "lots", lot: "lots", tag: "lots", lotpass: "lots" };
   function showNav() {
     const nav = $("#snav"), r = route(), cur = NAV_OF[r.view];
     if (!nav) return;
@@ -444,7 +462,7 @@
       link: '<rect x="3.5" y="5.5" width="13" height="9" rx="1"/><path d="M6.5 8.5h3v3h-3zM12 9h2M12 11h2"/>',
       lots: '<ellipse cx="6" cy="10" rx="2.5" ry="4"/><path d="M6 6h9M6 14h9M15 6a2.5 4 0 0 1 0 8"/>'
     };
-    const items = [who.admin ? ["admin", L.navOv, L.navOvS, L.navOvD] : null, ["link", L.navLink, L.navLinkS, L.navLinkD], ["plates", L.navPl, L.navPlS, L.navPlD], ["lots", L.navLots, L.navLotsS, L.navLotsD]].filter(Boolean);
+    const items = [who.admin ? ["admin", L.navOv, L.navOvS, L.navOvD] : null, ["lots", L.navLots, L.navLotsS, L.navLotsD]].filter(Boolean);
     $("#snavIn").innerHTML = items.map(([k, label, short, desc]) => `<a href="${BASE}/${k}" data-go="${k}" ${k === cur ? 'aria-current="page"' : ""}><svg class="ni" viewBox="0 0 20 20" aria-hidden="true">${ic[k]}</svg><span class="nt"><span class="lg">${esc(label)}</span><span class="sm">${esc(short)}</span><span class="nd">${esc(desc)}</span></span></a>`).join("") +
       `<button type="button" class="snav-out" id="snavOut" title="${esc(who.name ? L.loggedAs(who.name) + " · " : "")}${L.logout}" aria-label="${L.logout}"><span class="lg">${L.logout}</span><svg class="sm" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M12 6l4 4-4 4M16 10H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     nav.hidden = false;
@@ -464,7 +482,8 @@
     if (r.view === "factory") return viewFactory(langOnly);
     if (r.view === "admin") return viewAdmin(langOnly);
     if (r.view === "batches") return viewBatches(langOnly);
-    if (r.view === "link") return viewLink();
+    if (r.view === "link") { history.replaceState(null, "", BASE + "/lots"); return render(); } // single-plate linking is retired: plates are made per wood lot
+    if (r.view === "lotpass") return viewLotPassport(r.n);
     if (r.view === "plates") return viewPlates(langOnly);
     if (r.view === "plate") return viewPlate(r.code, langOnly);
     if (r.view === "join") return viewJoin(r.token);
@@ -472,7 +491,7 @@
     if (r.view === "lots") return viewLots(langOnly);
     if (r.view === "lot") return viewLot(r.n, langOnly);
     if (r.view === "tag") return viewTag(r.n);
-    if (r.view === "repair") return viewRepair(r.code);
+    if (r.view === "repair") return viewRepair(r.code, r.lot);
     return viewPassport(r.code);
   }
 
@@ -528,7 +547,7 @@
       </section>
       <section class="foot"><a class="staff" href="${BASE}/admin" data-go="admin">${L.adminLink}</a></section>`;
     const me = (await api("me=1").catch(() => ({ data: {} }))).data;
-    if (me.staff) return go(me.admin ? "admin" : "link");
+    if (me.staff) return go(me.admin ? "admin" : "lots");
     if (!me.testLogin || !$("#testBox")) return;
     $("#testBox").hidden = false;
     $("#tlForm").addEventListener("submit", async e => {
@@ -549,7 +568,7 @@
     const { status, data } = await api("", { action: "join", token }).catch(() => ({ status: 0, data: {} }));
     if (status === 200) {
       $("#jMsg").textContent = L.welcome(data.name);
-      setTimeout(() => go("link"), 1400);
+      setTimeout(() => go("lots"), 1400);
     } else {
       $("#jMsg").textContent = status === 404 ? L.joinUsed : L.lkErr;
       $("#jMsg").className = "msg bad";
@@ -588,13 +607,11 @@
     app.innerHTML = `
       <section>
         <h1>${L.navOv}</h1>
-        <div class="stats four" id="ovStats">
-          <a class="stat" href="${BASE}/plates" data-st="linked"><span class="k">${L.stWait}</span><b>–</b></a>
-          <a class="stat" href="${BASE}/plates" data-st="public"><span class="k">${L.stPub}</span><b>–</b></a>
-          <a class="stat" href="${BASE}/plates" data-st="blank"><span class="k">${L.stBl}</span><b>–</b></a>
-          <a class="stat" href="${BASE}/lots" data-go="lots"><span class="k">${L.stLots}</span><b>–</b></a>
+        <div class="stats" id="ovStats">
+          <a class="stat" href="${BASE}/lots" data-go="lots"><span class="k">${L.stOpen}</span><b>–</b></a>
+          <a class="stat" href="${BASE}/lots" data-go="lots"><span class="k">${L.stUsed}</span><b>–</b></a>
         </div>
-        <div class="three-btn"><a class="btn" href="${BASE}/plates" data-go="plates">${L.newPlatesBig}</a><a class="btn ghost" href="${BASE}/lots" data-go="lots">${L.newLotBig}</a><a class="btn ghost" href="${BASE}/plates" data-go="plates">${L.allPlatesBig}</a></div>
+        <div class="two-btn"><a class="btn" href="${BASE}/lots" data-go="lots">${L.newLotBig}</a><a class="btn ghost" href="${BASE}/lots" data-go="lots">${L.allLotsBig}</a></div>
       </section>
       ${link ? `<section><div class="invite">
           <span class="k">${esc(L.adLinkFor(link.name))}</span>
@@ -603,11 +620,6 @@
           <div class="two-btn"><button class="btn" type="button" id="invCopy">${L.adCopy}</button>
           <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(L.adWaMsg(link.name, link.url))}">${L.adWa}</a></div>
         </div></section>` : ""}
-      <section>
-        <span class="k">${L.toApprove}</span>
-        <p class="fine">${L.toApproveP}</p>
-        <div class="recent" id="drafts"><p class="fine" style="padding:12px 0">${L.loading}</p></div>
-      </section>
       <section>
         <span class="k">${L.lotsT}</span>
         <p class="fine" id="ovLots">${L.loading}</p>
@@ -627,16 +639,9 @@
         <button class="btn ghost" type="button" id="dlAll">${L.dlAll}</button>
         <p class="msg" id="dlMsg" role="status"></p>
       </section>
-      <section>
-        <span class="k">${L.plT}</span>
-        <p class="fine">${L.plP}</p>
-        <button class="btn ghost" type="button" id="dlPlates">${L.plBtn}</button>
-        <p class="msg" id="plMsg" role="status"></p>
-      </section>
+      <section id="ovOld" hidden></section>
 `;
-    app.querySelectorAll("[data-st]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); plState.status = a.dataset.st; allPlates = null; go("plates"); }));
     $("#dlAll").addEventListener("click", downloadEverything);
-    $("#dlPlates").addEventListener("click", downloadPlates);
     if (link) {
       $("#invCopy").addEventListener("click", async () => {
         const inp = $("#invLink");
@@ -660,20 +665,20 @@
     const [u, bt, lt] = await Promise.all([api("users=1"), api("plates=1"), api("lots=1")].map(p => p.catch(() => ({ status: 0, data: {} }))));
     if ($("#ovLots") && lt.status === 200) {
       const ls = lt.data.lots, open = ls.filter(l => l.status !== "used");
-      $("#ovLots").outerHTML = `<p class="fine">${ls.length ? L.lotsSum(open.length, ls.length - open.length) : L.lotNone}</p><div class="recent">${open.slice(0, 6).map(l => `<div class="rrow lotrow"><a class="lotnum" href="${BASE}/lot/${l.n}" data-go="lot/${l.n}">${lotNo(l.n)}</a><div><b>${esc(l.name)}</b><br><small>${esc(L["o_" + l.origin] || "")}${l.arrived ? ` · ${dateStr(l.arrived)}` : ""} · ${L.lotIn(l.usedBy.length)}</small></div><div class="acts"><a class="linkish" href="${BASE}/lot/${l.n}/tag" data-go="lot/${l.n}/tag">${L.lotPrint}</a></div></div>`).join("")}</div>`;
+      $("#ovLots").outerHTML = `<p class="fine">${ls.length ? L.lotsSum(open.length, ls.length - open.length) : L.lotNone}</p><div class="recent">${open.slice(0, 6).map(l => `<div class="rrow lotrow"><a class="lotnum" href="${BASE}/lot/${l.n}" data-go="lot/${l.n}">${lotNo(l.n)}</a><div><b>${esc(l.name)}</b><br><small>${esc(L["o_" + l.origin] || "")}${l.arrived ? ` · ${dateStr(l.arrived)}` : ""}${l.usedBy.length ? ` · ${L.lotIn(l.usedBy.length)}` : ""}</small></div><div class="acts"><a class="linkish" href="${BASE}/lot/${l.n}/tag" data-go="lot/${l.n}/tag">${L.lotPrint}</a></div></div>`).join("")}</div>`;
     }
     if (!$("#wsList")) return;
     if (u.status !== 200 || bt.status !== 200) { $("#wsList").innerHTML = `<p class="fine">${L.lkErr}</p>`; return; }
     const users = u.data.users, workshops = u.data.workshops, plates = bt.data.plates;
-    const waiting = plates.filter(p => p.status === "linked");
     const openLots = lt.status === 200 ? lt.data.lots.filter(l => l.status !== "used") : [];
-    const stats = [waiting.length, plates.filter(p => p.status === "public").length, bt.data.blank, openLots.length];
+    const stats = [openLots.length, lt.status === 200 ? lt.data.lots.length - openLots.length : 0];
     $("#ovStats").querySelectorAll("b").forEach((el, i) => { el.textContent = fmt(stats[i], 0); });
-    $("#ovStats").querySelectorAll(".stat")[0].classList.toggle("warn", waiting.length > 0);
-    $("#drafts").innerHTML = waiting.length ? waiting.map(p => `<div class="rrow"><div><b>${esc(p.code)}</b><br><small>${woodOf(p)}${p.workshop ? ` · ${esc(p.workshop)}` : ""} · ${dateStr(p.linked)}${p.linkedBy ? ` · ${L.by} ${esc(p.linkedBy)}` : ""}</small></div>
-      <div class="acts"><a class="linkish" href="${BASE}/plate/${esc(p.code)}" data-go="plate/${esc(p.code)}">${L.lotEdit}</a><button type="button" class="linkish" data-ap="${esc(p.code)}">${L.plApprove}</button></div></div>`).join("")
-      : `<p class="fine" style="padding:12px 0">${L.toApproveNone}</p>`;
-    $("#drafts").querySelectorAll("[data-ap]").forEach(x => x.addEventListener("click", async () => { x.disabled = true; await api("", { action: "approve-plate", code: x.dataset.ap }).catch(() => {}); loadOverview(); }));
+    // Old one-code-per-piece plates: shown only while there are any, with a way to clean them up.
+    const old = $("#ovOld");
+    if (old && plates.length) {
+      old.hidden = false;
+      old.innerHTML = `<span class="k">${L.oldT}</span><p class="fine">${L.oldP(plates.length)}</p><a class="btn ghost" href="${BASE}/plates" data-go="plates">${L.oldOpen}</a>`;
+    }
 
     const person = p => {
       const st = p.joined ? L.stActive(dateStr(p.joined)) : p.waiting ? L.stWaiting : L.stExpired;
@@ -685,8 +690,8 @@
     const known = new Set(workshops.map(w => w.id));
     const loose = users.filter(p => !p.workshopId || !known.has(p.workshopId));
     $("#wsList").innerHTML = (workshops.length ? workshops.map(w => {
-      const wb = plates.filter(p => p.workshopId === w.id), wd = wb.filter(p => p.status === "linked").length, people = users.filter(p => p.workshopId === w.id);
-      return `<div class="ws"><div class="ws-h"><h3>${esc(w.name)}</h3><small>${esc(L.wsSum(wb.length, wd))}</small></div>
+      const wl = (lt.status === 200 ? lt.data.lots : []).filter(l => l.workshopId === w.id), wo = wl.filter(l => l.status !== "used").length, people = users.filter(p => p.workshopId === w.id);
+      return `<div class="ws"><div class="ws-h"><h3>${esc(w.name)}</h3><small>${esc(L.wsSum(wo, wl.length - wo))}</small></div>
         <div class="recent">${people.length ? people.map(person).join("") : `<p class="fine" style="padding:12px 0">${L.wsNoPeople}</p>`}</div>
         ${addForm(w.id, L.adAddTo(w.name))}</div>`;
     }).join("") : `<p class="fine" style="padding:12px 0">${L.wsNone}</p>`) +
@@ -1009,7 +1014,7 @@
     const f = lotState.form, ws = who.admin ? who.workshops || [] : [];
     if (ws.length === 1 && !f.workshopId) f.workshopId = ws[0].id;
     const lots = who.lots || [], open = lots.filter(l => l.status !== "used"), used = lots.filter(l => l.status === "used");
-    const row = l => `<div class="rrow lotrow"><a class="lotnum" href="${BASE}/lot/${l.n}" data-go="lot/${l.n}">${lotNo(l.n)}</a><div><b>${esc(l.name)}</b><br><small>${esc(L["o_" + l.origin] || "")}${l.arrived ? ` · ${dateStr(l.arrived)}` : ""}${l.workshop && who.admin ? ` · ${esc(l.workshop)}` : ""} · ${L.lotIn(l.usedBy.length)}</small></div>
+    const row = l => `<div class="rrow lotrow"><a class="lotnum" href="${BASE}/lot/${l.n}" data-go="lot/${l.n}">${lotNo(l.n)}</a><div><b>${esc(l.name)}</b><br><small>${esc(L["o_" + l.origin] || "")}${l.arrived ? ` · ${dateStr(l.arrived)}` : ""}${l.workshop && who.admin ? ` · ${esc(l.workshop)}` : ""}${l.usedBy.length ? ` · ${L.lotIn(l.usedBy.length)}` : ""}</small></div>
       <div class="acts"><a class="linkish" href="${BASE}/lot/${l.n}/tag" data-go="lot/${l.n}/tag">${L.lotPrint}</a><a class="linkish" href="${BASE}/lot/${l.n}" data-go="lot/${l.n}">${L.lotEdit}</a></div></div>`;
     app.innerHTML = `
       <section>
@@ -1058,7 +1063,8 @@
     if (!langOnly || !lotState.edit || lotState.edit.lot.n !== n) {
       app.innerHTML = `<section><p class="fine">${L.loading}</p></section>`;
       const me = (await api("me=1").catch(() => ({ data: {} }))).data;
-      if (!me.staff) return go("login");
+      // The QR on the plate and on the wood stack is /LOT/<n>: visitors get the wood's public passport, staff the lot page.
+      if (!me.staff) return viewLotPassport(n);
       who = me; showNav();
       const { status, data } = await api("lot=" + n).catch(() => ({ status: 0, data: {} }));
       if (status !== 200) { app.innerHTML = `<section><span class="k">${L.lotsT}</span><p class="msg bad">${status === 404 ? L.lotNotFound : L.lkErr}</p><a class="btn ghost" href="${BASE}/lots" data-go="lots">${L.lotsT}</a></section>`; return; }
@@ -1079,6 +1085,12 @@
           <p class="msg ${E.msg === L.lotSaved ? "" : "bad"}" id="lMsg" role="status">${esc(E.msg)}</p>
         </form>
       </section>
+      <section>
+        <span class="k">${L.lpT}</span>
+        <p class="fine">${L.lpP}</p>
+        <img class="lotplate" src="${API}?lotplate=${l.n}&view" alt="${esc(L.lpT)}" width="100" height="34">
+        <div class="two-btn"><a class="btn" href="${API}?lotplate=${l.n}" download>${L.lpBtn}</a><a class="btn ghost" href="${BASE}/lot/${l.n}/passport" data-go="lot/${l.n}/passport">${L.lpView}</a></div>
+      </section>
       ${matSection(E)}
       ${docsSection(E)}
       <section>
@@ -1087,10 +1099,10 @@
         <p class="msg" id="phMsg" role="status"></p>
         ${l.photos.length < 12 ? `<label class="photo-pick"><input type="file" id="lMore" accept="image/*" multiple><span>${L.phAdd}</span></label>` : ""}
       </section>
-      <section>
+      ${(E.plates || []).length ? `<section>
         <span class="k">${L.lotPlates}</span>
         <div class="recent">${(E.plates || []).length ? E.plates.map(p => `<div class="rrow"><div><a class="linkish" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}"><b>${esc(p.code)}</b></a> ${stTag(p.status)}<br><small>${p.linked ? dateStr(p.linked) : ""}${p.linkedBy ? ` · ${esc(p.linkedBy)}` : ""}</small></div></div>`).join("") : `<p class="fine" style="padding:12px 0">${L.lotNoB}</p>`}</div>
-      </section>
+      </section>` : ""}
       ${E.batches.length ? `<section>
         <span class="k">${L.lotBatches}</span>
         <div class="recent">${E.batches.length ? E.batches.map(b => `<div class="rrow"><div><b>${esc(b.code)}</b><br><small>${esc(b.model)} · ${b.qty} ${L.pcs} · ${dateStr(b.made)}</small></div><div class="acts"><a class="linkish" href="${BASE}/edit/${esc(b.code)}" data-go="edit/${esc(b.code)}">${L.edT}</a></div></div>`).join("") : `<p class="fine" style="padding:12px 0">${L.lotNoB}</p>`}</div>
@@ -1323,26 +1335,13 @@
     msg.textContent = L.dlDone; btn.disabled = false;
   }
 
-  // Every batch's engraving file in one ZIP, always in the current plate design (the server draws them fresh).
-  async function downloadPlates() {
-    const L = t(), msg = $("#plMsg"), btn = $("#dlPlates");
-    btn.disabled = true; msg.textContent = L.loading;
-    const { status, data } = await api("plates=1").catch(() => ({ status: 0, data: {} }));
-    if (status !== 200) { msg.textContent = L.lkErr; btn.disabled = false; return; }
-    const codes = (data.plates || []).filter(p => p.status === "blank").map(p => p.code), files = [];
-    for (let i = 0; i < codes.length; i++) {
-      msg.textContent = L.dlBusy(i + 1, codes.length);
-      try {
-        const r = await fetch(plateUrl(codes[i]), { credentials: "same-origin" });
-        if (!r.ok) continue;
-        const m = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "");
-        files.push({ name: m ? m[1] : `${codes[i]}_engrave.svg`, data: new Uint8Array(await r.arrayBuffer()) });
-      } catch (e) {}
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(makeZip(files)); a.download = `another-life-engraving-files-${new Date().toISOString().slice(0, 10)}.zip`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    msg.textContent = L.plDone(files.length); btn.disabled = false;
+  async function viewLotPassport(n) {
+    const L = t();
+    app.innerHTML = `<section><p class="fine">${L.loading}</p></section>`;
+    const { status, data } = await api("lotpass=" + n).catch(() => ({ status: 0, data: {} }));
+    if (status !== 200) return notFound(status === 404 ? L.lkNone : L.lkErr);
+    cache[data.plate.code] = data.plate;
+    return viewPassport(data.plate.code);
   }
 
   async function viewPassport(code) {
@@ -1377,7 +1376,7 @@
     ] : [
       ["tree", L.l1h, L.s1, ""],
       ...origins.map((o, i) => [o, L.l2h[o], L.s2[o] + (reg && i === 0 ? ` · ${reg}` : ""), ""]),
-      ["work", L.l3h, L.s3(by, dateStr(b.made)), ""],
+      ["work", L.l3h, L.s3(by, b.made ? dateStr(b.made) : ""), ""],
       ["now", L.l4h, L.s4, "now"]
     ];
     const photos = (b.photos || []).slice(0, 6);
@@ -1445,7 +1444,7 @@
         <ul class="checks">
           ${[L.c1, L.c2, L.c3].map((c, i) => `<li><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l4.5 4.5L18 6.5" style="animation-delay:${.2 + i * .3}s"/></svg><span>${c}</span></li>`).join("")}
         </ul>
-        <a class="btn" href="${BASE}/${b.code === "TEST" ? "test" : b.code}/repair" data-go="${b.code === "TEST" ? "test" : b.code}/repair">${L.repair}</a>
+        <a class="btn" href="${BASE}/${b.lot ? `lot/${b.lot}` : b.code === "TEST" ? "test" : b.code}/repair" data-go="${b.lot ? `lot/${b.lot}` : b.code === "TEST" ? "test" : b.code}/repair">${L.repair}</a>
         <a class="btn ghost" href="${plate ? SITE + "/collection.html" : productUrl(b.model)}">${esc(plate ? L.pSee : L.seeOn(b.model))}</a>
         <a class="btn ghost" href="${BASE}/" data-go="">${L.another}</a>
       </section>
@@ -1492,9 +1491,14 @@
     });
   }
 
-  async function viewRepair(code) {
+  async function viewRepair(code, lot) {
     const L = t();
     let b = code === "TEST" ? TEST_BATCH : cache[code];
+    if (!b && lot != null) {
+      const { status, data } = await api("lotpass=" + lot).catch(() => ({ status: 0, data: {} }));
+      if (status !== 200) return notFound(status === 404 ? L.lkNone : L.lkErr);
+      b = cache[code] = data.plate;
+    }
     if (!b) {
       const p = parseAny(code);
       if (p.error) return notFound(p.error === "check" ? L.lkBad : L.lkFmt);
@@ -1504,7 +1508,7 @@
     }
     if (code === "TEST") { $("#banner").textContent = L.testBanner; $("#banner").hidden = false; }
     document.title = `${L.rpT} · ${b.code} · Another Life Passport`;
-    const back = code === "TEST" ? "test" : b.code;
+    const back = code === "TEST" ? "test" : b.lot ? `lot/${b.lot}` : b.code;
     const issues = [["issue_loose", L.rpLoose], ["issue_broken", L.rpBroken], ["issue_surface", L.rpSurface], ["issue_missing", L.rpMissing], ["issue_other", L.rpOther], ["issue_location", L.rpLocation]];
     app.innerHTML = `
       <section>
@@ -1634,43 +1638,6 @@
   const timeStr = iso => new Date(iso).toLocaleString(lang === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
   const stTag = st => `<span class="tag ${st === "public" ? "ok" : st === "linked" ? "warn" : "mute"}">${esc(t()["st_" + st] || st)}</span>`;
   const woodOf = p => p.unsure ? esc(t().lnUnsure) : (p.lotInfo || []).map(l => `<a class="linkish" href="${BASE}/lot/${l.n}" data-go="lot/${l.n}">${esc(l.label)}</a>`).join(" ") || "–";
-
-  async function viewLink() {
-    const L = t();
-    document.title = L.lnT + " · Another Life Passport";
-    const me = (await api("me=1").catch(() => ({ data: {} }))).data;
-    if (!me.staff) return go("login");
-    who = me; showNav();
-    app.innerHTML = `
-      <section class="pagehead">
-        <h1>${L.lnT}</h1>
-        <p class="lead">${L.lnP}</p>
-        <form class="form" id="lnForm" style="gap:10px" novalidate>
-          <input type="text" class="code-in" id="lnIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="7K4M-2QXH" aria-label="${L.lnT}">
-          <button class="btn" type="submit">${L.lnBtn}</button>
-          <p class="msg bad" id="lnMsg" role="status"></p>
-        </form>
-        ${who.workshop ? `<p class="fine">${esc(who.workshop)}</p>` : ""}
-      </section>
-      <section>
-        <span class="k">${L.recent}</span>
-        <p class="fine" id="lnLeft"></p>
-        <div class="recent" id="lnRecent"><p class="fine" style="padding:12px 0">${L.loading}</p></div>
-      </section>`;
-    $("#lnForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const p = parsePlate($("#lnIn").value);
-      if (p.error) { $("#lnMsg").textContent = p.error === "check" ? L.lkBad : L.lnNotPlate; return; }
-      plateEd = null; go("plate/" + p.code);
-    });
-    const { status, data } = await api("plates=1").catch(() => ({ status: 0, data: {} }));
-    const box = $("#lnRecent"); if (!box) return;
-    if (status !== 200) { box.innerHTML = `<p class="fine" style="padding:12px 0">${L.lkErr}</p>`; return; }
-    $("#lnLeft").textContent = L.plsBlankLeft(data.blank);
-    const done = data.plates.filter(p => p.status !== "blank").slice(0, 10);
-    box.innerHTML = done.length ? done.map(p => `<div class="rrow"><div><a class="linkish" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}"><b>${esc(p.code)}</b></a> ${stTag(p.status)}<br><small>${woodOf(p)} · ${dateStr(p.linked)}${p.linkedBy ? ` · ${L.by} ${esc(p.linkedBy)}` : ""}</small></div></div>`).join("")
-      : `<p class="fine" style="padding:12px 0">${L.none}</p>`;
-  }
 
   // One plate: link it to the wood, correct it, approve it, add to its story.
   let plateEd = null;
@@ -1825,89 +1792,55 @@
     }
   }
 
-  // Every plate. Admin also makes new ones here.
-  let allPlates = null, plState = { q: "", status: "", made: null, msg: "" };
+  // Old one-code-per-piece plates (admin): select and delete. Public plates are on furniture and stay.
+  let allPlates = null, plState = { sel: new Set(), msg: "", ask: false };
   async function viewPlates(langOnly) {
     const L = t();
-    document.title = L.navPl + " · Another Life Passport";
+    document.title = L.oldH + " · Another Life Passport";
     if (!langOnly || !allPlates) {
       app.innerHTML = `<section><p class="fine">${L.loading}</p></section>`;
       const [res, me] = await Promise.all([api("plates=1"), api("me=1")].map(p => p.catch(() => ({ status: 0, data: {} }))));
       who = me.data || who; showNav();
-      if (res.status === 401) return go("login");
+      if (res.status === 401 || !who.staff) return go("login");
+      if (!who.admin) return go("lots");
       if (res.status !== 200) { app.innerHTML = `<section><p class="msg bad">${L.lkErr}</p></section>`; return; }
-      allPlates = res.data;
+      allPlates = res.data.plates.slice().sort((a, b) => (b.made || "").localeCompare(a.made || "") || a.code.localeCompare(b.code));
+      plState.sel = new Set([...plState.sel].filter(c => allPlates.some(p => p.code === c && p.status !== "public")));
     }
-    const plates = allPlates.plates, made = plState.made;
+    const plates = allPlates, del = plates.filter(p => p.status !== "public"), n = plState.sel.size;
     app.innerHTML = `
       <section>
-        <h1>${L.navPl}</h1>
-        <p class="fine">${L.plsBlankLeft(allPlates.blank)}</p>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="k">${L.navOv}</span><a class="staff" href="${BASE}/admin" data-go="admin">${L.edBack}</a></div>
+        <h1>${L.oldH}</h1>
+        <p class="fine">${L.oldIntro}</p>
+        <p class="msg" role="status">${esc(plState.msg)}</p>
       </section>
-      ${who.admin ? `<section>
-        <span class="k">${L.plsMake}</span>
-        <p class="fine">${L.plsMakeP}</p>
-        <form class="form inline-add" id="mkForm" novalidate><label class="q"><span>${L.plsCount}</span><input type="number" id="mkN" min="1" max="500" inputmode="numeric" value="50"></label><button class="btn" type="submit" id="mkBtn">${L.plsBtn}</button></form>
-        <p class="msg bad" id="mkMsg" role="status">${esc(plState.msg)}</p>
-        ${made ? `<div class="label-out"><span class="k">${L.plsMade(made.codes.length)} · ${timeStr(made.set)}</span>
-          <div class="chips">${made.codes.map(c => `<a class="chip" href="${BASE}/plate/${c}" data-go="plate/${c}"><b>${esc(c)}</b></a>`).join("")}</div>
-          <button class="btn" type="button" id="mkZip">${L.plsZip}</button><p class="msg" id="mkZipMsg" role="status"></p></div>` : ""}
-      </section>` : ""}
       <section>
-        <div class="ab-tools">
-          <input type="text" id="plQ" placeholder="${L.plsSearch}" value="${esc(plState.q)}" aria-label="${L.plsSearch}">
-          <select id="plS" aria-label="${L.stCol}"><option value="">${L.plsAll}</option>${["blank", "linked", "public"].map(st => `<option value="${st}" ${plState.status === st ? "selected" : ""}>${esc(L["st_" + st])}</option>`).join("")}</select>
-        </div>
-        <p class="fine" id="plSum"></p>
-        <div class="ab-wrap"><table class="ab-table"><thead><tr>${L.plsCols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody id="plBody"></tbody></table></div>
+        ${plates.length ? `
+        <div class="acts" style="display:flex;gap:16px;flex-wrap:wrap">${del.length ? `<button type="button" class="linkish" id="oAll">${L.oldAll} (${del.length})</button><button type="button" class="linkish" id="oNone">${L.oldNone}</button>` : ""}</div>
+        ${plState.ask ? `<div class="invite"><b>${esc(L.oldQ(n))}</b><div class="two-btn"><button class="btn" type="button" id="oYes">${L.oldYes}</button><button class="btn ghost" type="button" id="oNo">${L.oldNo}</button></div></div>`
+          : `<button class="btn" type="button" id="oDel" ${n ? "" : "disabled"}>${L.oldDel(n)}</button>`}
+        <div class="recent">${plates.map(p => `<label class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;cursor:${p.status === "public" ? "default" : "pointer"}">
+          <input type="checkbox" data-c="${esc(p.code)}" ${plState.sel.has(p.code) ? "checked" : ""} ${p.status === "public" ? "disabled" : ""} style="width:20px;height:20px">
+          <div><b>${esc(p.code)}</b><br><small>${dateStr(p.made)}${p.madeBy ? ` · ${esc(p.madeBy)}` : ""}</small></div>
+          <div>${p.status === "public" ? `<small>${L.oldPub}</small>` : stTag(p.status)}</div></label>`).join("")}</div>`
+        : `<p class="fine">${L.oldEmpty}</p>`}
       </section>`;
     plState.msg = "";
-    const draw = () => {
-      const q = plState.q.trim().toUpperCase().replace(/\s+/g, "");
-      const rows = plates.filter(p => (!plState.status || p.status === plState.status) &&
-        (!q || p.code.replace("-", "").includes(q.replace("-", "")) || (p.lotInfo || []).some(l => l.label.replace(/\s/g, "").includes(q) || String(l.n).includes(q.replace(/\D/g, "") || "x"))));
-      $("#plSum").textContent = L.plsOf(rows.length, plates.length);
-      $("#plBody").innerHTML = rows.length ? rows.slice(0, 500).map(p => `<tr>
-        <td data-l="${L.plsCols[0]}"><a class="ab-code" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}">${rows.length <= 200 ? `<span class="ab-qr">${qrSvg(p.code, false)}</span>` : ""}${esc(p.code)}</a></td>
-        <td data-l="${L.plsCols[1]}">${stTag(p.status)}</td>
-        <td data-l="${L.plsCols[2]}">${p.status === "blank" ? "–" : woodOf(p)}</td>
-        <td data-l="${L.plsCols[3]}">${esc(p.workshop || "–")}</td>
-        <td data-l="${L.plsCols[4]}">${dateStr(p.made)}</td>
-        <td data-l="${L.plsCols[5]}">${p.linked ? `${dateStr(p.linked)}${p.linkedBy ? `<br><small>${esc(p.linkedBy)}</small>` : ""}` : "–"}</td></tr>`).join("")
-        : `<tr><td colspan="6" class="fine">${L.plsNone}</td></tr>`;
-    };
-    $("#plQ").addEventListener("input", e => { plState.q = e.target.value; draw(); });
-    $("#plS").addEventListener("change", e => { plState.status = e.target.value; draw(); });
-    draw();
-    const mk = $("#mkForm");
-    if (mk) mk.addEventListener("submit", async e => {
-      e.preventDefault();
-      const count = parseInt($("#mkN").value, 10);
-      if (!(count >= 1 && count <= 500)) { $("#mkMsg").textContent = L.err_count; return; }
-      const btn = $("#mkBtn"); btn.disabled = true; btn.textContent = L.creating;
-      const { status, data } = await api("", { action: "make-plates", count }).catch(() => ({ status: 0, data: {} }));
-      if (status === 201) { plState.made = data; allPlates = null; return viewPlates(); }
-      plState.msg = L["err_" + String(data.error)] || L.err_other; viewPlates(true);
+    app.querySelectorAll("[data-c]").forEach(x => x.addEventListener("change", () => { x.checked ? plState.sel.add(x.dataset.c) : plState.sel.delete(x.dataset.c); plState.ask = false; viewPlates(true); }));
+    const on = (id, fn) => { const el = $("#" + id); if (el) el.addEventListener("click", fn); };
+    on("oAll", () => { del.forEach(p => plState.sel.add(p.code)); plState.ask = false; viewPlates(true); });
+    on("oNone", () => { plState.sel.clear(); plState.ask = false; viewPlates(true); });
+    on("oDel", () => { if (plState.sel.size) { plState.ask = true; viewPlates(true); } });
+    on("oNo", () => { plState.ask = false; viewPlates(true); });
+    on("oYes", async () => {
+      $("#oYes").disabled = true; $("#oYes").textContent = L.loading;
+      const { status, data } = await api("", { action: "delete-plates", codes: [...plState.sel] }).catch(() => ({ status: 0, data: {} }));
+      plState.ask = false;
+      if (status === 200) { plState.msg = L.oldDone(data.deleted); plState.sel.clear(); allPlates = null; return viewPlates(); }
+      plState.msg = L.err_other; viewPlates(true);
     });
-    const zb = $("#mkZip"); if (zb) zb.addEventListener("click", () => zipPlates(made.codes, zb, $("#mkZipMsg")));
   }
-  // Engraving files for a list of plate codes, in one ZIP.
-  async function zipPlates(codes, btn, msg) {
-    const L = t(); btn.disabled = true; const files = [];
-    for (let i = 0; i < codes.length; i++) {
-      msg.textContent = L.dlBusy(i + 1, codes.length);
-      try {
-        const r = await fetch(plateUrl(codes[i]), { credentials: "same-origin" }); if (!r.ok) continue;
-        const m = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "");
-        files.push({ name: m ? m[1] : `Plate_${codes[i]}_engrave.svg`, data: new Uint8Array(await r.arrayBuffer()) });
-      } catch (e) {}
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(makeZip(files)); a.download = `another-life-plates-${new Date().toISOString().slice(0, 10)}.zip`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    msg.textContent = L.plDone(files.length); btn.disabled = false;
-  }
-
   function notFound(message) {
     const L = t();
     app.innerHTML = `<section><span class="k">${PUBLIC_HOST.toLowerCase()}</span><h1>${L.lkT}</h1><p class="msg bad">${esc(message)}</p>
