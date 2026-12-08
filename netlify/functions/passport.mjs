@@ -26,7 +26,7 @@ async function qrSvg(code) {
 }
 
 // Engraving plate (100 x 34 mm steel plate): the layout from plate-data.mjs plus this plate's QR (24 mm, no quiet
-// zone; the plate is the margin) and its code, vertical beside "MY PRODUCT PASSPORT". Units are millimetres.
+// zone; the plate is the margin) and its code, vertical beside "SCAN FOR LIFE STORY". Units are millimetres.
 // The download is engraving only (black). With guide=true (the on-screen preview) the plate outline, the two
 // screw holes and the 7 mm screw heads are drawn in light grey so the layout can be checked; never in the file.
 async function plateSvg(code, guide = false) {
