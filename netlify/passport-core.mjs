@@ -236,7 +236,7 @@ export function plateStaffView(p, lotsByN = {}, workshops = {}) {
   const lots = (p.lots || []).map(n => lotsByN[n]).filter(Boolean);
   return { kind: "plate", code: p.code, status: p.status, made: p.made, madeBy: p.madeBy || null, set: p.set || null,
     lots: p.lots || [], unsure: Boolean(p.unsure), lotInfo: lots.map(l => ({ n: l.n, label: lotLabel(l.n), name: l.name || defaultLotName(l), origin: l.origin })),
-    workshopId: p.workshopId || null, workshop: (p.workshopId && workshops[p.workshopId]) || null,
+    model: p.model || "", workshopId: p.workshopId || null, workshop: (p.workshopId && workshops[p.workshopId]) || null,
     linked: p.linked || null, linkedBy: p.linkedBy || null, approved: p.approved || null, approvedBy: p.approvedBy || null,
     photos: p.photos || [], log: p.log || [] };
 }

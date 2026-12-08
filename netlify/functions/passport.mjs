@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { parseCode, makeCode, yymmNow, validateBatch, validateDetails, statusOf, publicView, staffView, lotKey, lotLabel, parseLotId, validateLot, defaultLotName, lotView, applyLots, validateMaterial, docType, cleanDocName, docView, MAX_DOC_BYTES, DOC_TYPES, makeToken, checkToken, safeEqual, randomToken, sha256, cleanName,
+import { MODELS, parseCode, makeCode, yymmNow, validateBatch, validateDetails, statusOf, publicView, staffView, lotKey, lotLabel, parseLotId, validateLot, defaultLotName, lotView, applyLots, validateMaterial, docType, cleanDocName, docView, MAX_DOC_BYTES, DOC_TYPES, makeToken, checkToken, safeEqual, randomToken, sha256, cleanName,
   PLATE_ALPHA, makePlate, parsePlate, plateKey, platePublicView, plateStaffView, lotPublicView } from "../passport-core.mjs";
 
 const ADMIN_COOKIE = "al_admin";   // signed with ADMIN_KEY, 30 days
@@ -224,19 +224,6 @@ export default async (req, context) => {
       if (!l) return json({ error: "none" }, 404);
       return json({ plate: lotPublicView(l) });
     }
-    if (url.searchParams.has("lotplate")) {
-      // The engraving file for a wood lot: the same plate goes on every piece made from it. Staff only.
-      if (!(await whoAmI(db, context))) return json({ error: "auth" }, 401);
-      const n = parseLotId(url.searchParams.get("lotplate"));
-      const l = n == null ? null : await db.get(lotKey(n), { type: "json" });
-      if (!l) return json({ error: "none" }, 404);
-      const no = String(n).length === 6 ? String(n).slice(0, 4) + "-" + String(n).slice(4) : String(n);
-      const view = url.searchParams.has("view");
-      // Once the file is downloaded the QR may be engraved, so the lot keeps its number from then on (see renumber-lot).
-      if (!view && !l.plateFile) await db.setJSON(lotKey(n), { ...l, plateFile: new Date().toISOString() });
-      const svg = await plateSvg(`LOT ${no}`, view, `HTTPS://${QR_HOST}/LOT/${n}`);
-      return new Response(svg, { headers: { "content-type": "image/svg+xml", "content-disposition": `${view ? "inline" : "attachment"}; filename="Lot_${no}_plate_engrave.svg"`, "cache-control": "no-store" } });
-    }
     if (url.searchParams.has("photo")) {
       const [c, id] = String(url.searchParams.get("photo")).split("/");
       const p = anyCode(c || "");
@@ -307,7 +294,7 @@ export default async (req, context) => {
       // Everything, for the master Google Sheet and the "Download everything" button.
       const me = exportKeyOk(req, context) ? { admin: true } : await whoAmI(db, context);
       if (!me?.admin) return json({ error: "auth" }, 401);
-      const [batches, lotsByN, workshops, plates] = await Promise.all([readAll(db, "batch/"), allLots(db), readAll(db, "workshops/"), readAll(db, "plate/")]);
+      const [batches, lotsByN, workshops, plates, deleted] = await Promise.all([readAll(db, "batch/"), allLots(db), readAll(db, "workshops/"), readAll(db, "plate/"), readAll(db, "trash/plate/")]);
       const names = Object.fromEntries(workshops.filter(w => w.active).map(w => [w.id, w.name]));
       batches.sort((a, b) => (a.made || "").localeCompare(b.made || ""));
       plates.sort((a, b) => (a.made || "").localeCompare(b.made || "") || a.code.localeCompare(b.code));
@@ -316,7 +303,8 @@ export default async (req, context) => {
         workshops: workshops.map(w => ({ id: w.id, name: w.name, active: w.active, created: w.created })),
         lots: lots.map(l => ({ ...lotView(l, names, usedBy(l.n, batches, plates)) })),
         batches: batches.map(b => ({ ...staffView(applyLots(b, lotsByN), names), createdById: b.createdById || null })),
-        plates: plates.map(p => ({ ...plateStaffView(p, lotsByN, names), linkedById: p.linkedById || null })) });
+        plates: plates.map(p => ({ ...plateStaffView(p, lotsByN, names), linkedById: p.linkedById || null })),
+        deletedPlates: deleted.map(p => ({ ...plateStaffView(p, lotsByN, names), linkedById: p.linkedById || null, deleted: p.deleted || null, deletedBy: p.deletedBy || null })) });
     }
     if (url.searchParams.has("me")) {
       const me = await whoAmI(db, context);
@@ -361,6 +349,14 @@ export default async (req, context) => {
       return json({ lot: lotView(l, await workshopNames(db), [...batches.map(b => b.code), ...plates.map(p => p.code)]),
         batches: batches.map(b => ({ code: b.code, model: b.model, qty: b.qty, made: b.made })),
         plates: plates.map(p => ({ code: p.code, status: p.status, linked: p.linked, linkedBy: p.linkedBy || null })) });
+    }
+    if (url.searchParams.has("trash")) {
+      // Admin: deleted plates, kept as a backup so they can be put back.
+      const me = await whoAmI(db, context);
+      if (!me?.admin) return json({ error: "auth" }, 401);
+      const [items, lotsByN, names] = await Promise.all([readAll(db, "trash/plate/"), allLots(db), workshopNames(db)]);
+      items.sort((a, b) => (b.deleted || "").localeCompare(a.deleted || "") || a.code.localeCompare(b.code));
+      return json({ plates: items.map(p => ({ ...plateStaffView(p, lotsByN, names), log: undefined, deleted: p.deleted, deletedBy: p.deletedBy || null })) });
     }
     if (url.searchParams.has("plates")) {
       // Admin: every plate. Workshop staff: the plates their workshop (or they) linked, and how many blank plates exist.
@@ -772,11 +768,15 @@ export default async (req, context) => {
       if (pp.error || !["blank", "linked", "public"].includes(x.status)) { done.errors.push(`plate ${x.code}`); continue; }
       const iso = v => (v && !Number.isNaN(Date.parse(v)) ? String(v) : null);
       const rec = { code: pp.code, status: x.status, made: iso(x.made) || new Date().toISOString(), madeBy: cleanName(x.madeBy) || null, set: x.set ? String(x.set).slice(0, 40) : null,
+        model: MODELS.includes(x.model) ? x.model : "",
         lots: (x.lots || []).map(parseLotId).filter(n => n != null), unsure: Boolean(x.unsure), workshopId: x.workshopId || null,
         linked: iso(x.linked), linkedBy: cleanName(x.linkedBy) || null, linkedById: x.linkedById || null, approved: iso(x.approved), approvedBy: cleanName(x.approvedBy) || null,
         photos: (x.photos || []).filter(id => PHOTO_ID.test(id)),
         log: (Array.isArray(x.log) ? x.log : []).slice(0, 500).map(e => ({ at: iso(e.at), by: cleanName(e.by) || null, text: String(e.text || "").replace(/[<>]/g, "").slice(0, 300), ...(e.public ? { public: true } : {}) })) };
-      if (await put(plateKey(pp.key), rec)) done.plates++;
+      // A plate that was deleted goes back into the deleted plates, never onto the live site.
+      if (x.deleted) { rec.deleted = iso(x.deleted); rec.deletedBy = cleanName(x.deletedBy) || null; }
+      if (x.deleted && (await db.get(plateKey(pp.key)))) { done.skipped++; continue; }
+      if (await put(x.deleted ? `trash/${plateKey(pp.key)}` : plateKey(pp.key), rec)) done.plates++;
     }
     return json(done);
   }
@@ -800,7 +800,6 @@ export default async (req, context) => {
     const n = parseLotId(body.n);
     const lot = n == null ? null : await db.get(lotKey(n), { type: "json" });
     if (!lot) return json({ error: "none" }, 404);
-    if (lot.plateFile) return json({ error: "lot-used" }, 409);
     if ((await readAll(db, "batch/")).some(b => (b.lots || []).includes(n)) || (await readAll(db, "plate/")).some(p => (p.lots || []).includes(n))) return json({ error: "lot-used" }, 409);
     for (let tries = 0; tries < 40; tries++) {
       const m = lotNumber(lot.arrived);
@@ -860,31 +859,83 @@ export default async (req, context) => {
     await db.setJSON(`users/${user.id}`, user);
     return json({ user: userView(user), token });
   }
-  if (body.action === "delete-plates") {
-    // Admin: delete single plates that are not on furniture yet (blank or waiting). Public plates are never deleted.
+  if (body.action === "delete-plates" || body.action === "restore-plates") {
+    // Admin. Deleting never destroys anything: the plate moves to trash/ with its photos untouched, and
+    // "restore-plates" puts it back with the same code. A deleted plate's QR shows "not found" until then.
+    if (String(body.confirm || "") !== "DELETE" && body.action === "delete-plates") return json({ error: "confirm" }, 400);
     const codes = Array.isArray(body.codes) ? body.codes.slice(0, 2000) : [];
-    let deleted = 0, kept = 0;
+    const restore = body.action === "restore-plates", now = new Date().toISOString();
+    let done = 0;
+    for (const c of codes) {
+      const pp = parsePlate(c); if (pp.error) continue;
+      const from = restore ? `trash/${plateKey(pp.key)}` : plateKey(pp.key), to = restore ? plateKey(pp.key) : `trash/${plateKey(pp.key)}`;
+      const pl = await db.get(from, { type: "json" });
+      if (!pl || (await db.get(to))) continue;
+      pl.log = [...(pl.log || []), logLine(me, restore ? "Restored from deleted plates" : "Deleted (kept in deleted plates)")];
+      if (restore) { delete pl.deleted; delete pl.deletedBy; } else { pl.deleted = now; pl.deletedBy = me.name; }
+      await db.setJSON(to, pl); await db.delete(from); done++;
+    }
+    return json({ done });
+  }
+  if (body.action === "edit-plates") {
+    // Admin: change many plates at once. lot: a lot number (plates become linked and public with that wood)
+    // or "none" (back to blank). model: a product, or "" for none. Each change is written to the plate's history.
+    const codes = Array.isArray(body.codes) ? body.codes.slice(0, 2000) : [];
+    const setLot = "lot" in body && body.lot !== undefined && body.lot !== null && body.lot !== "";
+    const toBlank = setLot && String(body.lot) === "none";
+    const ln = setLot && !toBlank ? parseLotId(body.lot) : null;
+    const lot = ln == null ? null : await db.get(lotKey(ln), { type: "json" });
+    if (setLot && !toBlank && !lot) return json({ error: "lot" }, 400);
+    const setModel = "model" in body;
+    if (setModel && body.model !== "" && !MODELS.includes(body.model)) return json({ error: "model" }, 400);
+    if (!setLot && !setModel) return json({ error: "nothing" }, 400);
+    const now = new Date().toISOString();
+    let done = 0;
     for (const c of codes) {
       const pp = parsePlate(c); if (pp.error) continue;
       const pl = await db.get(plateKey(pp.key), { type: "json" });
       if (!pl) continue;
-      if (pl.status === "public") { kept++; continue; }
-      for (const id of pl.photos || []) await db.delete(`pphoto/${pp.key}/${id}`);
-      await db.delete(plateKey(pp.key)); deleted++;
+      const prev = { ...pl, log: [...(pl.log || [])] };
+      pl.log = pl.log || [];
+      if (setModel && (pl.model || "") !== body.model) { pl.model = body.model; pl.log.push(logLine(me, body.model ? `Product set to ${body.model}` : "Product removed")); }
+      if (toBlank && pl.status !== "blank") {
+        Object.assign(pl, { status: "blank", lots: [], unsure: false, workshopId: null, linked: null, linkedBy: null, linkedById: null, approved: null, approvedBy: null });
+        pl.log.push(logLine(me, "Wood removed, plate is blank again"));
+      } else if (lot && !((pl.lots || []).length === 1 && pl.lots[0] === ln && pl.status === "public")) {
+        const was = (pl.lots || []).map(lotLabel).join(" + ");
+        Object.assign(pl, { status: "public", lots: [ln], unsure: false, workshopId: lot.workshopId || null });
+        if (!pl.linked) Object.assign(pl, { linked: now, linkedBy: me.name, linkedById: me.id || "admin" });
+        if (!pl.approved) Object.assign(pl, { approved: now, approvedBy: me.name });
+        pl.log.push(logLine(me, was ? `Wood changed from ${was} to ${lotLabel(ln)}` : `Linked to ${lotLabel(ln)}`));
+      }
+      if (pl.log.length === prev.log.length) continue;
+      await keepHistory(db, "plate", pp.key, prev);
+      await db.setJSON(plateKey(pp.key), pl); done++;
     }
-    return json({ deleted, kept });
+    return json({ done });
   }
   if (body.action === "make-plates") {
     // New blank plates: random codes, never reused. Each keeps the exact time it was made.
+    // With a wood lot (the normal way) the plates are linked and public straight away: every plate in the
+    // batch has its own code, and all of them tell that lot's story. Without one they start blank.
     const count = Number.parseInt(body.count, 10);
     if (!(count >= 1 && count <= 500)) return json({ error: "count" }, 400);
+    const ln = body.lot == null || body.lot === "" ? null : parseLotId(body.lot);
+    const lot = ln == null ? null : await db.get(lotKey(ln), { type: "json" });
+    if (ln != null && !lot) return json({ error: "lot" }, 400);
+    const model = MODELS.includes(body.model) ? body.model : "";
     const set = new Date().toISOString();
     const made = [];
     for (let i = 0, tries = 0; i < count && tries < count * 20; tries++) {
       let r = ""; for (let j = 0; j < 7; j++) r += PLATE_ALPHA[randomInt(0, PLATE_ALPHA.length - 1)];
       const { key, code } = makePlate(r);
+      if (await db.get(`trash/${plateKey(key)}`)) continue; // a deleted code is never given out again
       const now = new Date().toISOString();
-      const pl = { code, status: "blank", made: now, madeBy: me.name, set, lots: [], unsure: false, workshopId: null, photos: [], log: [logLine(me, "Plate code made")] };
+      const pl = lot
+        ? { code, status: "public", made: now, madeBy: me.name, set, model, lots: [ln], unsure: false, workshopId: lot.workshopId || null, photos: [],
+            linked: now, linkedBy: me.name, linkedById: me.id || "admin", approved: now, approvedBy: me.name,
+            log: [logLine(me, `Plate code made for ${lotLabel(ln)}`)] }
+        : { code, status: "blank", made: now, madeBy: me.name, set, model, lots: [], unsure: false, workshopId: null, photos: [], log: [logLine(me, "Plate code made")] };
       const res = await db.setJSON(plateKey(key), pl, { onlyIfNew: true });
       if (res && res.modified === false) continue;
       made.push(code); i++;

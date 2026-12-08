@@ -114,7 +114,7 @@
       dLead: m => `${m} is made from reclaimed teak: wood that has already lived one life, as part of a house, a bridge or a boat. Before that, it was a teak tree growing for decades.`,
       dS2h: "A house, a bridge or a boat", dS2: "Its first life, before the workshop.", dS3: "Remade by hand in Jakarta.",
       // wood lots
-      lotsT: "Wood lots", lotsP: "Every delivery of reclaimed wood gets a lot number. Print the tag and fix it to the stack. Every piece made from that wood gets the same steel plate: download the plate file on the lot page.",
+      lotsT: "Wood lots", lotsP: "Every delivery of reclaimed wood gets a lot number. Print the tag and fix it to the stack. When you make plates, pick the lot: every plate then tells that wood's story.",
       lotsLink: "Wood lots", lotNew: "New wood lot", lotNewP: "Register wood when it arrives. You get a number to print and put on the stack.",
       lotSrc: "What was the wood?", lotPlace: "Where it came from: village or town", lotPlacePh: "e.g. Jepara", lotRegion: "Region", lotRegionPh: "e.g. Central Java",
       lotSupplier: "Bought from (internal)", lotArrived: "Arrived", lotVolume: "How much (e.g. 2 m³, 40 beams)", lotGps: "Location of the source (internal, optional)", lotGpsBtn: "Use my location",
@@ -164,18 +164,23 @@
       plReset: "Remove link (wrong piece)", plResetQ: "Remove the link? The plate becomes blank again. Its history is kept.", plYes: "Yes, remove",
       plEvent: "Add to its story: a repair, a new part, a move", plEventPh: "e.g. Leg replaced, moved to the pool terrace", plEventBtn: "Add",
       plHist: "History · can be added to, never changed", plMade: "Code made", plWood: "Wood", plWs: "Workshop", plLinkedK: "Linked", plApprovedK: "Approved",
-      plsMake: "Make new plates", plsMakeP: "Makes new blank codes. Each code is random and never used again. Download the engraving files and send them to the plate maker.",
+      plsMake: "Make new plates", plsMakeP: "One plate per piece of furniture. Each plate gets its own random code, never used again. Pick the wood lot: all plates in the batch then tell that wood's story straight away.",
+      plsLot: "Wood lot", plsLotLater: "Choose later (blank plates)", plsProd: "Product (optional)", plsNoProd: "No product", plsAllProd: "All products", plsAllLots: "All wood", plsNoLot: "No wood yet",
+      plsSort: ["Newest first", "Oldest first", "Code", "Product", "Wood lot"], plsSel: n => `${n} selected`, plsSelShown: n => `Select all shown (${n})`,
+      plsSetLot: "Change wood lot to…", plsSetProd: "Change product to…", plsToBlank: "No wood (blank again)", plsApply: "Apply", plsEdited: n => `${n} plate${n === 1 ? "" : "s"} changed.`,
+      plsEditK: "Edit selected", plsWoodOf: l => `Wood: ${l}`, plsByBatch: "By batch", plsByPlate: "Each plate", plsShow: "Show",
+      plsBatchesOf: (n, t) => `${n} of ${t} batches`, plsBatch: (n, when) => `${n} plate${n === 1 ? "" : "s"} · ${when}`, plsBatchZip: "Download engraving files (ZIP)",
+      plsList: "Show plates", plsHide: "Hide plates", plsDelBatch: "Delete batch", plsSelAll: "Select all", plsSelNone: "Select none", plsDelSel: n => `Delete ${n} selected`,
+      delT: n => `Delete ${n} plate${n === 1 ? "" : "s"}?`, delP: "They move to Deleted plates and can be restored there with the same codes. Until then their QR codes show “not found”. Type DELETE to confirm.",
+      delYes: "Delete", delNo: "Cancel", delDone: n => `${n} plate${n === 1 ? "" : "s"} deleted. They can be restored under Deleted plates.`,
+      trT: "Deleted plates", trP: "A backup of every deleted plate. Restore puts it back with the same code.", trOpen: n => `Show deleted plates (${n})`,
+      trRestore: n => `Restore ${n} selected`, trDone: n => `${n} restored.`, trNone: "No deleted plates.", trWhen: (d, by) => `Deleted ${d}${by ? ` by ${by}` : ""}`,
       plsCount: "How many plates?", plsBtn: "Make plates", plsMade: n => `${n} new plates made`, plsZip: "Download their engraving files (ZIP)",
-      plsCols: ["Plate", "Status", "Wood", "Workshop", "Code made", "Linked"], plsSearch: "Search plate or lot", plsAll: "All", plsNone: "No plates match.",
+      plsCols: ["Plate", "Product", "Status", "Wood", "Workshop", "Code made"], plsSearch: "Search plate or lot", plsAll: "All", plsNone: "No plates match.",
       plsOf: (n, t) => `${n} of ${t} plates`, plsBlankLeft: n => `${n} blank plate${n === 1 ? "" : "s"} left`,
       stBl: "Blank plates", stWait: "Waiting for approval", stPub: "Public passports",
       stOpen: "Wood lots in stock", stUsed: "Used up", allLotsBig: "See all wood lots",
-      lpT: "Plate for this wood", lpP: "One plate for every piece made from this wood. Its QR code opens this wood's story. Download the file and order as many plates as there are pieces.",
-      lpBtn: "Download plate file (SVG)", lpView: "See the public passport",
-      oldT: "Old single plates", oldP: n => `${n} plate${n === 1 ? "" : "s"} from the old one-code-per-piece system. Plates are now made per wood lot.`, oldOpen: "Manage old plates",
-      oldH: "Old single plates", oldIntro: "Plates from the old system, one code per piece. Select the ones you don't need and delete them. Plates already on furniture (public) can't be deleted, so their QR codes keep working.",
-      oldAll: "Select all", oldNone: "Select none", oldDel: n => `Delete ${n} selected`, oldQ: n => `Delete ${n} plate${n === 1 ? "" : "s"}? This can't be undone.`,
-      oldYes: "Yes, delete", oldNo: "Cancel", oldDone: n => `${n} deleted.`, oldEmpty: "No old plates left.", oldPub: "On furniture",
+
       toApprove: "To approve", toApproveP: "Plates linked by the workshop. Check the wood, then approve.", toApproveNone: "Nothing to approve.",
       newPlatesBig: "Make new plates", allPlatesBig: "See all plates", lotPlates: "Plates linked to this lot",
       err_plate_public: "This plate is approved. Only Another Life can change it.", err_plate_linked: "This plate was already linked by another workshop.",
@@ -264,7 +269,7 @@
       err_workshop: "Bengkel itu sudah tidak ada.",
       dLead: m => `${m} dibuat dari kayu jati daur ulang: kayu yang sudah menjalani satu kehidupan, sebagai bagian dari rumah, jembatan, atau perahu. Sebelumnya, ia adalah pohon jati yang tumbuh selama puluhan tahun.`,
       dS2h: "Rumah, jembatan, atau perahu", dS2: "Kehidupan pertamanya, sebelum ke bengkel.", dS3: "Dibuat ulang dengan tangan di Jakarta.",
-      lotsT: "Lot kayu", lotsP: "Setiap kiriman kayu bekas mendapat nomor lot. Cetak labelnya dan pasang di tumpukan kayu. Setiap produk dari kayu itu mendapat plat baja yang sama: unduh file platnya di halaman lot.",
+      lotsT: "Lot kayu", lotsP: "Setiap kiriman kayu bekas mendapat nomor lot. Cetak labelnya dan pasang di tumpukan kayu. Saat membuat plat, pilih lot itu: setiap plat lalu menceritakan kisah kayu tersebut.",
       lotsLink: "Lot kayu", lotNew: "Lot kayu baru", lotNewP: "Catat kayu saat tiba. Anda mendapat nomor untuk dicetak dan dipasang di tumpukan.",
       lotSrc: "Kayunya dulu apa?", lotPlace: "Asalnya: desa atau kota", lotPlacePh: "mis. Jepara", lotRegion: "Wilayah", lotRegionPh: "mis. Jawa Tengah",
       lotSupplier: "Dibeli dari (internal)", lotArrived: "Tiba", lotVolume: "Berapa banyak (mis. 2 m³, 40 balok)", lotGps: "Lokasi asal kayu (internal, opsional)", lotGpsBtn: "Pakai lokasi saya",
@@ -312,18 +317,23 @@
       plReset: "Hapus tautan (furnitur salah)", plResetQ: "Hapus tautan? Plat menjadi kosong lagi. Riwayatnya tetap disimpan.", plYes: "Ya, hapus",
       plEvent: "Tambahkan ke kisahnya: perbaikan, bagian baru, pindah", plEventPh: "mis. Kaki diganti, dipindah ke teras kolam", plEventBtn: "Tambah",
       plHist: "Riwayat · bisa ditambah, tidak bisa diubah", plMade: "Kode dibuat", plWood: "Kayu", plWs: "Bengkel", plLinkedK: "Dihubungkan", plApprovedK: "Disetujui",
-      plsMake: "Buat plat baru", plsMakeP: "Membuat kode kosong baru. Setiap kode acak dan tidak pernah dipakai lagi. Unduh file grafir dan kirim ke pembuat plat.",
+      plsMake: "Buat plat baru", plsMakeP: "Satu plat untuk setiap furnitur. Setiap plat mendapat kode acak sendiri yang tidak pernah dipakai lagi. Pilih lot kayunya: semua plat dalam batch langsung menceritakan kisah kayu itu.",
+      plsLot: "Lot kayu", plsLotLater: "Pilih nanti (plat kosong)", plsProd: "Produk (opsional)", plsNoProd: "Tanpa produk", plsAllProd: "Semua produk", plsAllLots: "Semua kayu", plsNoLot: "Belum ada kayu",
+      plsSort: ["Terbaru dulu", "Terlama dulu", "Kode", "Produk", "Lot kayu"], plsSel: n => `${n} dipilih`, plsSelShown: n => `Pilih semua yang tampil (${n})`,
+      plsSetLot: "Ganti lot kayu ke…", plsSetProd: "Ganti produk ke…", plsToBlank: "Tanpa kayu (kosong lagi)", plsApply: "Terapkan", plsEdited: n => `${n} plat diubah.`,
+      plsEditK: "Ubah yang dipilih", plsWoodOf: l => `Kayu: ${l}`, plsByBatch: "Per batch", plsByPlate: "Per plat", plsShow: "Tampilkan",
+      plsBatchesOf: (n, t) => `${n} dari ${t} batch`, plsBatch: (n, when) => `${n} plat · ${when}`, plsBatchZip: "Unduh file grafir (ZIP)",
+      plsList: "Lihat plat", plsHide: "Sembunyikan plat", plsDelBatch: "Hapus batch", plsSelAll: "Pilih semua", plsSelNone: "Batalkan pilihan", plsDelSel: n => `Hapus ${n} yang dipilih`,
+      delT: n => `Hapus ${n} plat?`, delP: "Plat dipindahkan ke Plat terhapus dan bisa dikembalikan di sana dengan kode yang sama. Sampai saat itu kode QR-nya menampilkan “tidak ditemukan”. Ketik DELETE untuk konfirmasi.",
+      delYes: "Hapus", delNo: "Batal", delDone: n => `${n} plat dihapus. Bisa dikembalikan di bagian Plat terhapus.`,
+      trT: "Plat terhapus", trP: "Cadangan semua plat yang dihapus. Kembalikan untuk memasangnya lagi dengan kode yang sama.", trOpen: n => `Lihat plat terhapus (${n})`,
+      trRestore: n => `Kembalikan ${n} yang dipilih`, trDone: n => `${n} dikembalikan.`, trNone: "Tidak ada plat terhapus.", trWhen: (d, by) => `Dihapus ${d}${by ? ` oleh ${by}` : ""}`,
       plsCount: "Berapa plat?", plsBtn: "Buat plat", plsMade: n => `${n} plat baru dibuat`, plsZip: "Unduh file grafirnya (ZIP)",
-      plsCols: ["Plat", "Status", "Kayu", "Bengkel", "Kode dibuat", "Dihubungkan"], plsSearch: "Cari plat atau lot", plsAll: "Semua", plsNone: "Tidak ada plat yang cocok.",
+      plsCols: ["Plat", "Produk", "Status", "Kayu", "Bengkel", "Kode dibuat"], plsSearch: "Cari plat atau lot", plsAll: "Semua", plsNone: "Tidak ada plat yang cocok.",
       plsOf: (n, t) => `${n} dari ${t} plat`, plsBlankLeft: n => `${n} plat kosong tersisa`,
       stBl: "Plat kosong", stWait: "Menunggu persetujuan", stPub: "Paspor publik",
       stOpen: "Lot kayu tersedia", stUsed: "Sudah habis", allLotsBig: "Lihat semua lot kayu",
-      lpT: "Plat untuk kayu ini", lpP: "Satu plat untuk setiap produk yang dibuat dari kayu ini. Kode QR-nya membuka kisah kayu ini. Unduh filenya dan pesan plat sebanyak jumlah produk.",
-      lpBtn: "Unduh file plat (SVG)", lpView: "Lihat paspor publik",
-      oldT: "Plat tunggal lama", oldP: n => `${n} plat dari sistem lama (satu kode per produk). Plat sekarang dibuat per lot kayu.`, oldOpen: "Kelola plat lama",
-      oldH: "Plat tunggal lama", oldIntro: "Plat dari sistem lama, satu kode per produk. Pilih yang tidak diperlukan lalu hapus. Plat yang sudah terpasang di furnitur (publik) tidak bisa dihapus, jadi kode QR-nya tetap berfungsi.",
-      oldAll: "Pilih semua", oldNone: "Batalkan pilihan", oldDel: n => `Hapus ${n} yang dipilih`, oldQ: n => `Hapus ${n} plat? Ini tidak bisa dibatalkan.`,
-      oldYes: "Ya, hapus", oldNo: "Batal", oldDone: n => `${n} dihapus.`, oldEmpty: "Tidak ada plat lama lagi.", oldPub: "Di furnitur",
+
       toApprove: "Perlu disetujui", toApproveP: "Plat yang dihubungkan bengkel. Periksa kayunya, lalu setujui.", toApproveNone: "Tidak ada yang perlu disetujui.",
       newPlatesBig: "Buat plat baru", allPlatesBig: "Lihat semua plat", lotPlates: "Plat yang terhubung ke lot ini",
       err_plate_public: "Plat ini sudah disetujui. Hanya Another Life yang bisa mengubahnya.", err_plate_linked: "Plat ini sudah dihubungkan oleh bengkel lain.",
@@ -448,7 +458,7 @@
   let current = null, cache = {}, form = null, who = {};
 
   // One staff menu, always in the same place (under the logo), on every staff page.
-  const NAV_OF = { admin: "admin", link: "lots", plate: "admin", plates: "admin", factory: "plates", edit: "plates", batches: "plates", lots: "lots", lot: "lots", tag: "lots", lotpass: "lots" };
+  const NAV_OF = { admin: "admin", link: "plates", plate: "plates", plates: "plates", factory: "plates", edit: "plates", batches: "plates", lots: "lots", lot: "lots", tag: "lots", lotpass: "lots" };
   function showNav() {
     const nav = $("#snav"), r = route(), cur = NAV_OF[r.view];
     if (!nav) return;
@@ -462,7 +472,7 @@
       link: '<rect x="3.5" y="5.5" width="13" height="9" rx="1"/><path d="M6.5 8.5h3v3h-3zM12 9h2M12 11h2"/>',
       lots: '<ellipse cx="6" cy="10" rx="2.5" ry="4"/><path d="M6 6h9M6 14h9M15 6a2.5 4 0 0 1 0 8"/>'
     };
-    const items = [who.admin ? ["admin", L.navOv, L.navOvS, L.navOvD] : null, ["lots", L.navLots, L.navLotsS, L.navLotsD]].filter(Boolean);
+    const items = [who.admin ? ["admin", L.navOv, L.navOvS, L.navOvD] : null, ["plates", L.navPl, L.navPlS, L.navPlD], ["lots", L.navLots, L.navLotsS, L.navLotsD]].filter(Boolean);
     $("#snavIn").innerHTML = items.map(([k, label, short, desc]) => `<a href="${BASE}/${k}" data-go="${k}" ${k === cur ? 'aria-current="page"' : ""}><svg class="ni" viewBox="0 0 20 20" aria-hidden="true">${ic[k]}</svg><span class="nt"><span class="lg">${esc(label)}</span><span class="sm">${esc(short)}</span><span class="nd">${esc(desc)}</span></span></a>`).join("") +
       `<button type="button" class="snav-out" id="snavOut" title="${esc(who.name ? L.loggedAs(who.name) + " · " : "")}${L.logout}" aria-label="${L.logout}"><span class="lg">${L.logout}</span><svg class="sm" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M12 6l4 4-4 4M16 10H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     nav.hidden = false;
@@ -482,7 +492,7 @@
     if (r.view === "factory") return viewFactory(langOnly);
     if (r.view === "admin") return viewAdmin(langOnly);
     if (r.view === "batches") return viewBatches(langOnly);
-    if (r.view === "link") { history.replaceState(null, "", BASE + "/lots"); return render(); } // single-plate linking is retired: plates are made per wood lot
+    if (r.view === "link") { history.replaceState(null, "", BASE + "/plates"); return render(); } // plates are linked to the wood when they are made
     if (r.view === "lotpass") return viewLotPassport(r.n);
     if (r.view === "plates") return viewPlates(langOnly);
     if (r.view === "plate") return viewPlate(r.code, langOnly);
@@ -547,7 +557,7 @@
       </section>
       <section class="foot"><a class="staff" href="${BASE}/admin" data-go="admin">${L.adminLink}</a></section>`;
     const me = (await api("me=1").catch(() => ({ data: {} }))).data;
-    if (me.staff) return go(me.admin ? "admin" : "lots");
+    if (me.staff) return go(me.admin ? "admin" : "plates");
     if (!me.testLogin || !$("#testBox")) return;
     $("#testBox").hidden = false;
     $("#tlForm").addEventListener("submit", async e => {
@@ -568,7 +578,7 @@
     const { status, data } = await api("", { action: "join", token }).catch(() => ({ status: 0, data: {} }));
     if (status === 200) {
       $("#jMsg").textContent = L.welcome(data.name);
-      setTimeout(() => go("lots"), 1400);
+      setTimeout(() => go("plates"), 1400);
     } else {
       $("#jMsg").textContent = status === 404 ? L.joinUsed : L.lkErr;
       $("#jMsg").className = "msg bad";
@@ -607,11 +617,13 @@
     app.innerHTML = `
       <section>
         <h1>${L.navOv}</h1>
-        <div class="stats" id="ovStats">
+        <div class="stats four" id="ovStats">
+          <a class="stat" href="${BASE}/plates" data-go="plates"><span class="k">${L.stPub}</span><b>–</b></a>
+          <a class="stat" href="${BASE}/plates" data-go="plates"><span class="k">${L.stBl}</span><b>–</b></a>
           <a class="stat" href="${BASE}/lots" data-go="lots"><span class="k">${L.stOpen}</span><b>–</b></a>
           <a class="stat" href="${BASE}/lots" data-go="lots"><span class="k">${L.stUsed}</span><b>–</b></a>
         </div>
-        <div class="two-btn"><a class="btn" href="${BASE}/lots" data-go="lots">${L.newLotBig}</a><a class="btn ghost" href="${BASE}/lots" data-go="lots">${L.allLotsBig}</a></div>
+        <div class="three-btn"><a class="btn" href="${BASE}/plates" data-go="plates">${L.newPlatesBig}</a><a class="btn ghost" href="${BASE}/lots" data-go="lots">${L.newLotBig}</a><a class="btn ghost" href="${BASE}/plates" data-go="plates">${L.allPlatesBig}</a></div>
       </section>
       ${link ? `<section><div class="invite">
           <span class="k">${esc(L.adLinkFor(link.name))}</span>
@@ -639,7 +651,7 @@
         <button class="btn ghost" type="button" id="dlAll">${L.dlAll}</button>
         <p class="msg" id="dlMsg" role="status"></p>
       </section>
-      <section id="ovOld" hidden></section>
+
 `;
     $("#dlAll").addEventListener("click", downloadEverything);
     if (link) {
@@ -671,14 +683,8 @@
     if (u.status !== 200 || bt.status !== 200) { $("#wsList").innerHTML = `<p class="fine">${L.lkErr}</p>`; return; }
     const users = u.data.users, workshops = u.data.workshops, plates = bt.data.plates;
     const openLots = lt.status === 200 ? lt.data.lots.filter(l => l.status !== "used") : [];
-    const stats = [openLots.length, lt.status === 200 ? lt.data.lots.length - openLots.length : 0];
+    const stats = [plates.filter(p => p.status === "public").length, bt.data.blank, openLots.length, lt.status === 200 ? lt.data.lots.length - openLots.length : 0];
     $("#ovStats").querySelectorAll("b").forEach((el, i) => { el.textContent = fmt(stats[i], 0); });
-    // Old one-code-per-piece plates: shown only while there are any, with a way to clean them up.
-    const old = $("#ovOld");
-    if (old && plates.length) {
-      old.hidden = false;
-      old.innerHTML = `<span class="k">${L.oldT}</span><p class="fine">${L.oldP(plates.length)}</p><a class="btn ghost" href="${BASE}/plates" data-go="plates">${L.oldOpen}</a>`;
-    }
 
     const person = p => {
       const st = p.joined ? L.stActive(dateStr(p.joined)) : p.waiting ? L.stWaiting : L.stExpired;
@@ -1084,12 +1090,6 @@
           <button class="btn" type="submit" id="lBtn">${L.edSave}</button>
           <p class="msg ${E.msg === L.lotSaved ? "" : "bad"}" id="lMsg" role="status">${esc(E.msg)}</p>
         </form>
-      </section>
-      <section>
-        <span class="k">${L.lpT}</span>
-        <p class="fine">${L.lpP}</p>
-        <img class="lotplate" src="${API}?lotplate=${l.n}&view" alt="${esc(L.lpT)}" width="100" height="34">
-        <div class="two-btn"><a class="btn" href="${API}?lotplate=${l.n}" download>${L.lpBtn}</a><a class="btn ghost" href="${BASE}/lot/${l.n}/passport" data-go="lot/${l.n}/passport">${L.lpView}</a></div>
       </section>
       ${matSection(E)}
       ${docsSection(E)}
@@ -1792,55 +1792,231 @@
     }
   }
 
-  // Old one-code-per-piece plates (admin): select and delete. Public plates are on furniture and stay.
-  let allPlates = null, plState = { sel: new Set(), msg: "", ask: false };
+  // Plates: one code per piece. Batches (one "Make plates" press) work like folders; admin can select plates
+  // or whole batches and change the wood lot or product, download engraving files, or delete (kept as a backup).
+  let allPlates = null;
+  const plState = { q: "", status: "", model: "", lot: "", sort: 0, group: "batch", sel: new Set(), open: {}, made: null, msg: "", mk: { n: 30, lot: null, model: "" }, trash: null, tsel: new Set(), tOpen: false };
   async function viewPlates(langOnly) {
     const L = t();
-    document.title = L.oldH + " · Another Life Passport";
+    document.title = L.navPl + " · Another Life Passport";
     if (!langOnly || !allPlates) {
       app.innerHTML = `<section><p class="fine">${L.loading}</p></section>`;
       const [res, me] = await Promise.all([api("plates=1"), api("me=1")].map(p => p.catch(() => ({ status: 0, data: {} }))));
       who = me.data || who; showNav();
       if (res.status === 401 || !who.staff) return go("login");
-      if (!who.admin) return go("lots");
       if (res.status !== 200) { app.innerHTML = `<section><p class="msg bad">${L.lkErr}</p></section>`; return; }
-      allPlates = res.data.plates.slice().sort((a, b) => (b.made || "").localeCompare(a.made || "") || a.code.localeCompare(b.code));
-      plState.sel = new Set([...plState.sel].filter(c => allPlates.some(p => p.code === c && p.status !== "public")));
+      await loadLots();
+      allPlates = res.data;
+      if (who.admin) { const tr = await api("trash=1").catch(() => ({ status: 0, data: {} })); plState.trash = tr.status === 200 ? tr.data.plates : []; }
+      const have = new Set(allPlates.plates.map(p => p.code));
+      plState.sel = new Set([...plState.sel].filter(c => have.has(c)));
     }
-    const plates = allPlates, del = plates.filter(p => p.status !== "public"), n = plState.sel.size;
+    const plates = allPlates.plates, made = plState.made, admin = who.admin, S = plState;
+    const lots = who.lots || [], openLots = lots.filter(l => l.status !== "used");
+    if (S.mk.lot === null) S.mk.lot = openLots.length ? String(openLots[0].n) : ""; // the newest open lot, unless chosen otherwise
+    const lotOpt = (l, cur) => `<option value="${l.n}" ${String(cur) === String(l.n) ? "selected" : ""}>${esc(l.label)} · ${esc(l.name)}</option>`;
+    const prodOpt = cur => MODELS.map(m => `<option ${m === cur ? "selected" : ""}>${esc(m)}</option>`).join("");
     app.innerHTML = `
       <section>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="k">${L.navOv}</span><a class="staff" href="${BASE}/admin" data-go="admin">${L.edBack}</a></div>
-        <h1>${L.oldH}</h1>
-        <p class="fine">${L.oldIntro}</p>
-        <p class="msg" role="status">${esc(plState.msg)}</p>
+        <h1>${L.navPl}</h1>
+        <p class="fine">${L.plsBlankLeft(allPlates.blank)}</p>
+        <p class="msg" role="status">${esc(S.msg)}</p>
       </section>
+      ${admin ? `<section>
+        <span class="k">${L.plsMake}</span>
+        <p class="fine">${L.plsMakeP}</p>
+        <form class="form" id="mkForm" novalidate>
+          <label class="q"><span>${L.plsCount}</span><input type="number" id="mkN" min="1" max="500" inputmode="numeric" value="${esc(String(S.mk.n))}"></label>
+          <label class="q"><span>${L.plsLot}</span><select id="mkLot" class="sel">${openLots.map(l => lotOpt(l, S.mk.lot)).join("")}<option value="" ${S.mk.lot === "" ? "selected" : ""}>${L.plsLotLater}</option></select></label>
+          <label class="q"><span>${L.plsProd}</span><select id="mkModel" class="sel"><option value="">${L.plsNoProd}</option>${prodOpt(S.mk.model)}</select></label>
+          <button class="btn" type="submit" id="mkBtn">${L.plsBtn}</button>
+        </form>
+        ${made ? `<div class="label-out"><span class="k">${L.plsMade(made.codes.length)} · ${timeStr(made.set)}</span>
+          <button class="btn" type="button" id="mkZip">${L.plsZip}</button><p class="msg" id="mkZipMsg" role="status"></p></div>` : ""}
+      </section>` : ""}
       <section>
-        ${plates.length ? `
-        <div class="acts" style="display:flex;gap:16px;flex-wrap:wrap">${del.length ? `<button type="button" class="linkish" id="oAll">${L.oldAll} (${del.length})</button><button type="button" class="linkish" id="oNone">${L.oldNone}</button>` : ""}</div>
-        ${plState.ask ? `<div class="invite"><b>${esc(L.oldQ(n))}</b><div class="two-btn"><button class="btn" type="button" id="oYes">${L.oldYes}</button><button class="btn ghost" type="button" id="oNo">${L.oldNo}</button></div></div>`
-          : `<button class="btn" type="button" id="oDel" ${n ? "" : "disabled"}>${L.oldDel(n)}</button>`}
-        <div class="recent">${plates.map(p => `<label class="rrow" style="grid-template-columns:auto minmax(0,1fr) auto;cursor:${p.status === "public" ? "default" : "pointer"}">
-          <input type="checkbox" data-c="${esc(p.code)}" ${plState.sel.has(p.code) ? "checked" : ""} ${p.status === "public" ? "disabled" : ""} style="width:20px;height:20px">
-          <div><b>${esc(p.code)}</b><br><small>${dateStr(p.made)}${p.madeBy ? ` · ${esc(p.madeBy)}` : ""}</small></div>
-          <div>${p.status === "public" ? `<small>${L.oldPub}</small>` : stTag(p.status)}</div></label>`).join("")}</div>`
-        : `<p class="fine">${L.oldEmpty}</p>`}
-      </section>`;
-    plState.msg = "";
-    app.querySelectorAll("[data-c]").forEach(x => x.addEventListener("change", () => { x.checked ? plState.sel.add(x.dataset.c) : plState.sel.delete(x.dataset.c); plState.ask = false; viewPlates(true); }));
-    const on = (id, fn) => { const el = $("#" + id); if (el) el.addEventListener("click", fn); };
-    on("oAll", () => { del.forEach(p => plState.sel.add(p.code)); plState.ask = false; viewPlates(true); });
-    on("oNone", () => { plState.sel.clear(); plState.ask = false; viewPlates(true); });
-    on("oDel", () => { if (plState.sel.size) { plState.ask = true; viewPlates(true); } });
-    on("oNo", () => { plState.ask = false; viewPlates(true); });
-    on("oYes", async () => {
-      $("#oYes").disabled = true; $("#oYes").textContent = L.loading;
-      const { status, data } = await api("", { action: "delete-plates", codes: [...plState.sel] }).catch(() => ({ status: 0, data: {} }));
-      plState.ask = false;
-      if (status === 200) { plState.msg = L.oldDone(data.deleted); plState.sel.clear(); allPlates = null; return viewPlates(); }
-      plState.msg = L.err_other; viewPlates(true);
+        <div class="ab-tools">
+          <input type="text" id="plQ" placeholder="${L.plsSearch}" value="${esc(S.q)}" aria-label="${L.plsSearch}">
+          <select id="plS" aria-label="${L.stCol}"><option value="">${L.plsAll}</option>${["blank", "linked", "public"].map(st => `<option value="${st}" ${S.status === st ? "selected" : ""}>${esc(L["st_" + st])}</option>`).join("")}</select>
+          <select id="plM" aria-label="${L.plsAllProd}"><option value="">${L.plsAllProd}</option>${prodOpt(S.model)}<option value="-" ${S.model === "-" ? "selected" : ""}>${L.plsNoProd}</option></select>
+          <select id="plL" aria-label="${L.plsAllLots}"><option value="">${L.plsAllLots}</option>${lots.map(l => lotOpt(l, S.lot)).join("")}<option value="-" ${S.lot === "-" ? "selected" : ""}>${L.plsNoLot}</option></select>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <div class="toggle" role="group" aria-label="${L.plsShow}"><button type="button" data-grp="batch" aria-pressed="${S.group === "batch"}">${L.plsByBatch}</button><button type="button" data-grp="plate" aria-pressed="${S.group === "plate"}">${L.plsByPlate}</button></div>
+          ${S.group === "plate" ? `<select id="plSort" class="sel" style="width:auto">${L.plsSort.map((x, i) => `<option value="${i}" ${S.sort === i ? "selected" : ""}>${x}</option>`).join("")}</select>` : ""}
+        </div>
+        <p class="fine" id="plSum"></p>
+        ${admin ? `<div class="selbar" id="selBar"></div>` : ""}
+        <div class="recent" id="plBatches"${S.group === "batch" ? "" : " hidden"}></div>
+        <div class="ab-wrap"${S.group === "plate" ? "" : " hidden"}><table class="ab-table"><thead><tr>${admin ? "<th></th>" : ""}${L.plsCols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody id="plBody"></tbody></table></div>
+      </section>
+      ${admin ? `<section>
+        <span class="k">${L.trT}</span>
+        <p class="fine">${L.trP}</p>
+        <div id="trBox"></div>
+      </section>` : ""}`;
+    S.msg = "";
+    const lotName = p => (p.lotInfo || []).map(l => l.label).join(" + ");
+    const match = p => {
+      const q = S.q.trim().toUpperCase().replace(/\s+/g, "");
+      return (!S.status || p.status === S.status) && (!S.model || (S.model === "-" ? !p.model : p.model === S.model)) &&
+        (!S.lot || (S.lot === "-" ? !(p.lots || []).length : (p.lots || []).map(String).includes(S.lot))) &&
+        (!q || p.code.replace("-", "").includes(q.replace("-", "")) || (p.model || "").toUpperCase().replace(/\s+/g, "").includes(q) ||
+          (p.lotInfo || []).some(l => l.label.replace(/\s/g, "").includes(q) || String(l.n).includes(q.replace(/\D/g, "") || "x")));
+    };
+    const batches = (() => {
+      const m = new Map();
+      plates.forEach(p => { const k = p.set || p.made || p.code; if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+      return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    })();
+    const summary = ps => {
+      const count = (list, f) => { const c = {}; list.forEach(p => { const v = f(p); if (v) c[v] = (c[v] || 0) + 1; }); return Object.entries(c).map(([k, n]) => `${n} × ${esc(k)}`).join(", "); };
+      return [count(ps, p => p.model), count(ps, lotName), ["blank", "linked", "public"].map(st => [st, ps.filter(p => p.status === st).length]).filter(([, n]) => n).map(([st, n]) => `${n} ${esc(L["st_" + st]).toLowerCase()}`).join(" · ")].filter(Boolean).join("<br>");
+    };
+    const selBar = () => {
+      const bar = $("#selBar"); if (!bar) return;
+      const n = S.sel.size, shown = plates.filter(match);
+      bar.innerHTML = `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:baseline"><b>${L.plsSel(n)}</b>
+          <button type="button" class="linkish" id="sAll">${L.plsSelShown(shown.length)}</button>${n ? `<button type="button" class="linkish" id="sNone">${L.plsSelNone}</button>` : ""}</div>
+        ${n ? `<span class="k">${L.plsEditK}</span>
+        <div class="inline-add"><select id="eLot" class="sel"><option value="">${L.plsSetLot}</option>${lots.map(l => lotOpt(l, "")).join("")}<option value="none">${L.plsToBlank}</option></select><button class="btn ghost" type="button" id="eLotGo">${L.plsApply}</button></div>
+        <div class="inline-add"><select id="eProd" class="sel"><option value="?">${L.plsSetProd}</option>${MODELS.map(m => `<option>${esc(m)}</option>`).join("")}<option value="">${L.plsNoProd}</option></select><button class="btn ghost" type="button" id="eProdGo">${L.plsApply}</button></div>
+        <div class="two-btn"><button class="btn ghost" type="button" id="eZip">${L.plsBatchZip}</button><button class="btn ghost danger" type="button" id="eDel">${L.plsDelSel(n)}</button></div>
+        <p class="msg" id="eMsg" role="status"></p>` : ""}`;
+      $("#sAll").addEventListener("click", () => { shown.forEach(p => S.sel.add(p.code)); draw(); });
+      const on = (id, fn) => { const el = $("#" + id); if (el) el.addEventListener("click", fn); };
+      on("sNone", () => { S.sel.clear(); draw(); });
+      on("eLotGo", () => { const v = $("#eLot").value; if (v) edit({ lot: v }); });
+      on("eProdGo", () => { const v = $("#eProd").value; if (v !== "?") edit({ model: v }); });
+      on("eZip", () => zipPlates([...S.sel], $("#eZip"), $("#eMsg"), `another-life-plates_selected_${S.sel.size}.zip`));
+      on("eDel", () => askDelete([...S.sel]));
+    };
+    const edit = async change => {
+      const codes = [...S.sel];
+      const { status, data } = await api("", { action: "edit-plates", codes, ...change }).catch(() => ({ status: 0, data: {} }));
+      S.msg = status === 200 ? L.plsEdited(data.done) : L.err_other; allPlates = null; viewPlates();
+    };
+    const draw = () => {
+      const rows = plates.filter(match);
+      if (S.group === "batch") {
+        const hit = new Set(rows.map(p => p.code));
+        const shown = batches.filter(([, ps]) => ps.some(p => hit.has(p.code)));
+        $("#plSum").textContent = L.plsBatchesOf(shown.length, batches.length);
+        $("#plBatches").innerHTML = shown.length ? shown.map(([k, ps]) => {
+          const inB = ps.filter(p => hit.has(p.code)), selN = inB.filter(p => S.sel.has(p.code)).length;
+          return `<div class="rrow" style="grid-template-columns:${admin ? "auto " : ""}minmax(0,1fr)">
+            ${admin ? `<input type="checkbox" class="cbx" data-bsel="${esc(k)}" ${selN && selN === inB.length ? "checked" : ""} aria-label="${L.plsSelAll}">` : ""}
+            <div><b>${esc(L.plsBatch(ps.length, timeStr(ps[0].set || ps[0].made)))}</b>${inB.length < ps.length ? ` <small>(${inB.length} ${L.plsShow.toLowerCase()})</small>` : ""}<br><small>${summary(ps)}</small>
+              <div class="acts" style="justify-content:flex-start;margin-top:6px;flex-wrap:wrap"><button type="button" class="linkish" data-bopen="${esc(k)}">${S.open[k] ? L.plsHide : L.plsList}</button>
+                ${admin ? `<button type="button" class="linkish" data-bzip="${esc(k)}">${L.plsBatchZip}</button><button type="button" class="linkish" data-bdel="${esc(k)}">${L.plsDelBatch}</button>` : ""}</div>
+              <p class="msg" data-bmsg="${esc(k)}" role="status"></p>
+              ${S.open[k] ? `<div class="chips" style="margin-top:8px">${inB.slice().sort((a, b) => a.code.localeCompare(b.code)).map(p => `<a class="chip" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}"><b>${esc(p.code)}</b>${p.model ? `<small>${esc(p.model.replace(/^The /, ""))}</small>` : ""}</a>`).join("")}</div>` : ""}
+            </div></div>`;
+        }).join("") : `<p class="fine" style="padding:12px 0">${L.plsNone}</p>`;
+        const byKey = new Map(batches);
+        const box = $("#plBatches");
+        box.querySelectorAll("[data-bopen]").forEach(b => b.addEventListener("click", () => { S.open[b.dataset.bopen] = !S.open[b.dataset.bopen]; draw(); }));
+        box.querySelectorAll("[data-bsel]").forEach(c => c.addEventListener("change", () => { byKey.get(c.dataset.bsel).filter(p => hit.has(p.code)).forEach(p => c.checked ? S.sel.add(p.code) : S.sel.delete(p.code)); draw(); }));
+        box.querySelectorAll("[data-bzip]").forEach(b => b.addEventListener("click", () => {
+          const ps = byKey.get(b.dataset.bzip), when = ps[0].set || ps[0].made;
+          const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(when ? new Date(when) : new Date());
+          zipPlates(ps.map(p => p.code), b, box.querySelector(`[data-bmsg="${CSS.escape(b.dataset.bzip)}"]`), `another-life-plates_${day}_${ps.length}.zip`);
+        }));
+        box.querySelectorAll("[data-bdel]").forEach(b => b.addEventListener("click", () => askDelete(byKey.get(b.dataset.bdel).map(p => p.code))));
+      } else {
+        const by = [(a, b) => (b.made || "").localeCompare(a.made || ""), (a, b) => (a.made || "").localeCompare(b.made || ""), () => 0,
+          (a, b) => (a.model || "~").localeCompare(b.model || "~"), (a, b) => lotName(a).localeCompare(lotName(b))][S.sort] || (() => 0);
+        rows.sort((a, b) => by(a, b) || a.code.localeCompare(b.code));
+        $("#plSum").textContent = L.plsOf(rows.length, plates.length);
+        $("#plBody").innerHTML = rows.length ? rows.slice(0, 1000).map(p => `<tr>
+          ${admin ? `<td><input type="checkbox" class="cbx" data-sel="${esc(p.code)}" ${S.sel.has(p.code) ? "checked" : ""}></td>` : ""}
+          <td data-l="${L.plsCols[0]}"><a class="ab-code" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}">${rows.length <= 200 ? `<span class="ab-qr">${qrSvg(p.code, false)}</span>` : ""}${esc(p.code)}</a></td>
+          <td data-l="${L.plsCols[1]}">${esc(p.model || "–")}</td>
+          <td data-l="${L.plsCols[2]}">${stTag(p.status)}</td>
+          <td data-l="${L.plsCols[3]}">${p.status === "blank" ? "–" : woodOf(p)}</td>
+          <td data-l="${L.plsCols[4]}">${esc(p.workshop || "–")}</td>
+          <td data-l="${L.plsCols[5]}">${dateStr(p.made)}</td></tr>`).join("")
+          : `<tr><td colspan="7" class="fine">${L.plsNone}</td></tr>`;
+        $("#plBody").querySelectorAll("[data-sel]").forEach(c => c.addEventListener("change", () => { c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); selBar(); }));
+      }
+      selBar();
+    };
+    // Deleting asks for the word DELETE, so it never happens by a slip. Deleted plates stay in the backup below.
+    const askDelete = codes => {
+      if (!codes.length) return;
+      const box = document.createElement("div");
+      box.className = "modal";
+      box.innerHTML = `<div class="modal-in" role="dialog" aria-modal="true"><h2>${esc(L.delT(codes.length))}</h2><p class="fine">${L.delP}</p>
+        <input type="text" id="delWord" autocomplete="off" autocapitalize="characters" placeholder="DELETE">
+        <div class="two-btn"><button class="btn danger" type="button" id="delGo" disabled>${L.delYes}</button><button class="btn ghost" type="button" id="delNo">${L.delNo}</button></div></div>`;
+      document.body.appendChild(box);
+      const w = box.querySelector("#delWord"), goB = box.querySelector("#delGo");
+      w.focus();
+      w.addEventListener("input", () => { goB.disabled = w.value.trim().toUpperCase() !== "DELETE"; });
+      box.querySelector("#delNo").addEventListener("click", () => box.remove());
+      goB.addEventListener("click", async () => {
+        goB.disabled = true; goB.textContent = L.loading;
+        const { status, data } = await api("", { action: "delete-plates", codes, confirm: "DELETE" }).catch(() => ({ status: 0, data: {} }));
+        box.remove();
+        S.msg = status === 200 ? L.delDone(data.done) : L.err_other;
+        codes.forEach(c => S.sel.delete(c)); allPlates = null; viewPlates();
+      });
+    };
+    const drawTrash = () => {
+      const tb = $("#trBox"); if (!tb) return;
+      const tr = S.trash || [];
+      if (!tr.length) { tb.innerHTML = `<p class="fine">${L.trNone}</p>`; return; }
+      if (!S.tOpen) { tb.innerHTML = `<button type="button" class="btn ghost" id="trOpen">${L.trOpen(tr.length)}</button>`; $("#trOpen").addEventListener("click", () => { S.tOpen = true; drawTrash(); }); return; }
+      tb.innerHTML = `<div style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="linkish" id="tAll">${L.plsSelAll}</button><button type="button" class="linkish" id="tNone">${L.plsSelNone}</button></div>
+        <button class="btn" type="button" id="tGo" ${S.tsel.size ? "" : "disabled"}>${L.trRestore(S.tsel.size)}</button>
+        <div class="recent">${tr.map(p => `<label class="rrow" style="grid-template-columns:auto minmax(0,1fr);cursor:pointer"><input type="checkbox" class="cbx" data-t="${esc(p.code)}" ${S.tsel.has(p.code) ? "checked" : ""}>
+          <div><b>${esc(p.code)}</b>${p.model ? ` · ${esc(p.model)}` : ""}<br><small>${esc(L.trWhen(dateStr(p.deleted), p.deletedBy))}${lotName(p) ? ` · ${esc(lotName(p))}` : ""}</small></div></label>`).join("")}</div>`;
+      tb.querySelectorAll("[data-t]").forEach(c => c.addEventListener("change", () => { c.checked ? S.tsel.add(c.dataset.t) : S.tsel.delete(c.dataset.t); drawTrash(); }));
+      $("#tAll").addEventListener("click", () => { tr.forEach(p => S.tsel.add(p.code)); drawTrash(); });
+      $("#tNone").addEventListener("click", () => { S.tsel.clear(); drawTrash(); });
+      $("#tGo").addEventListener("click", async () => {
+        $("#tGo").disabled = true;
+        const { status, data } = await api("", { action: "restore-plates", codes: [...S.tsel] }).catch(() => ({ status: 0, data: {} }));
+        S.msg = status === 200 ? L.trDone(data.done) : L.err_other; S.tsel.clear(); allPlates = null; viewPlates();
+      });
+    };
+    $("#plQ").addEventListener("input", e => { S.q = e.target.value; draw(); });
+    $("#plS").addEventListener("change", e => { S.status = e.target.value; draw(); });
+    $("#plM").addEventListener("change", e => { S.model = e.target.value; draw(); });
+    $("#plL").addEventListener("change", e => { S.lot = e.target.value; draw(); });
+    const so = $("#plSort"); if (so) so.addEventListener("change", e => { S.sort = Number(e.target.value); draw(); });
+    app.querySelectorAll("[data-grp]").forEach(b => b.addEventListener("click", () => { S.group = b.dataset.grp; viewPlates(true); }));
+    draw(); drawTrash();
+    const mk = $("#mkForm");
+    if (mk) mk.addEventListener("submit", async e => {
+      e.preventDefault();
+      const count = parseInt($("#mkN").value, 10);
+      S.mk = { n: $("#mkN").value, lot: $("#mkLot").value, model: $("#mkModel").value };
+      if (!(count >= 1 && count <= 500)) { S.msg = L.err_count; return viewPlates(true); }
+      const btn = $("#mkBtn"); btn.disabled = true; btn.textContent = L.creating;
+      const { status, data } = await api("", { action: "make-plates", count, lot: S.mk.lot, model: S.mk.model }).catch(() => ({ status: 0, data: {} }));
+      if (status === 201) { S.made = data; allPlates = null; return viewPlates(); }
+      S.msg = L["err_" + String(data.error)] || L.err_other; viewPlates(true);
     });
+    const zb = $("#mkZip"); if (zb) zb.addEventListener("click", () => zipPlates(made.codes, zb, $("#mkZipMsg")));
   }
+  // Engraving files for a list of plate codes, in one ZIP.
+  async function zipPlates(codes, btn, msg, name) {
+    const L = t(); btn.disabled = true; const files = [];
+    for (let i = 0; i < codes.length; i++) {
+      msg.textContent = L.dlBusy(i + 1, codes.length);
+      try {
+        const r = await fetch(plateUrl(codes[i]), { credentials: "same-origin" }); if (!r.ok) continue;
+        const m = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "");
+        files.push({ name: m ? m[1] : `Plate_${codes[i]}_engrave.svg`, data: new Uint8Array(await r.arrayBuffer()) });
+      } catch (e) {}
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(makeZip(files)); a.download = name || `another-life-plates-${new Date().toISOString().slice(0, 10)}.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg.textContent = L.plDone(files.length); btn.disabled = false;
+  }
+
   function notFound(message) {
     const L = t();
     app.innerHTML = `<section><span class="k">${PUBLIC_HOST.toLowerCase()}</span><h1>${L.lkT}</h1><p class="msg bad">${esc(message)}</p>

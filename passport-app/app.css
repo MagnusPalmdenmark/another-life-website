@@ -284,3 +284,14 @@ a.stat:active,a.stat:focus{background:var(--soft)}
 .snav-out{margin-left:auto}
 /* the lot's plate (100 x 34 mm) */
 .lotplate{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:100/34;background:#d9d9d6}
+/* plates: selection, bulk edit, delete confirmation */
+.sel{font:400 15px/22px var(--mono);padding:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:0;width:100%;min-width:0}
+.cbx{width:20px;height:20px;accent-color:var(--ink);margin:2px 0 0}
+.selbar{display:grid;gap:10px;padding:14px;border:1px solid var(--ink)}
+.selbar:has(#sNone){background:rgba(0,0,0,.03)}
+.btn.danger{background:var(--bad);color:var(--paper);border:0}
+.btn.ghost.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(20,18,15,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.modal-in{background:var(--paper);max-width:440px;width:100%;padding:24px;display:grid;gap:14px}
+.modal-in h2{margin:0;font-size:22px}
+.ab-table td .cbx{margin-top:0}
