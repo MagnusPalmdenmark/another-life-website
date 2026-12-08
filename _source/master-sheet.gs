@@ -23,6 +23,8 @@ const BATCH_COLS = ["Code", "Status", "Product", "Pieces", "Wood lots", "Wood so
 const LOT_COLS = ["Lot", "Name", "Status", "Source", "Place", "Region", "Supplier", "Arrived", "Volume", "Source location",
   "Workshop", "Used in batches", "Notes", "Created", "Created by", "Photos", "_data"];
 const WS_COLS = ["Workshop", "Created", "_data"];
+const PLATE_COLS = ["Code", "Product", "Status", "Wood lots", "Workshop", "Batch (made together)", "Made", "Made by", "Linked", "Approved", "Photos", "Passport", "_data"];
+const DELETED_COLS = ["Code", "Product", "Status before", "Wood lots", "Deleted", "Deleted by", "Batch (made together)", "Made", "_data"];
 const PIECE_COLS = ["Lot", "Piece", "Thickness mm", "Width mm", "Length mm", "Volume m3"];
 
 // The sheet: the one this script is attached to, or else the sheet named above.
@@ -141,12 +143,19 @@ function syncNow() {
   writeTab_(ss, "Pieces", PIECE_COLS, [].concat.apply([], d.lots.map(l => ((l.material || {}).pieces || []).map(p =>
     [l.label, p.ref, p.t, p.w, p.l, Math.round(p.t * p.w * p.l / 1e4) / 1e5]))));
   writeTab_(ss, "Workshops", WS_COLS, d.workshops.map(w => [w.name, w.created, JSON.stringify(w)]));
+  // One row per plate (one code per piece). Deleted plates are kept in their own tab, so nothing is ever lost.
+  const plateLots_ = p => (p.lotInfo || []).map(l => l.label).join(" ");
+  writeTab_(ss, "Plates", PLATE_COLS, (d.plates || []).map(p => [p.code, p.model, p.status, plateLots_(p), p.workshop, p.set, p.made, p.madeBy,
+    p.linked, p.approved, (p.photos || []).length, SITE + "/" + p.code, JSON.stringify(p)]));
+  writeTab_(ss, "Deleted plates", DELETED_COLS, (d.deletedPlates || []).map(p => [p.code, p.model, p.status, plateLots_(p), p.deleted, p.deletedBy,
+    p.set, p.made, JSON.stringify(p)]));
   const copied = copyPhotos_(d);
   const qrs = saveQrCodes_(d);
   writeTab_(ss, "About", ["What", "Value"], [
     ["Last updated", new Date()],
     ["Copied from", SITE],
     ["Batches", d.batches.length], ["Wood lots", d.lots.length], ["Workshops", d.workshops.length],
+    ["Plates", (d.plates || []).length], ["Deleted plates (kept)", (d.deletedPlates || []).length],
     ["Photos copied this time", copied.copied], ["Photos still to copy", copied.left],
     ["Photo folder", copied.folderUrl],
     ["QR codes in Drive", qrs.total + " (" + qrs.added + " new this time), folder \"QR codes\" inside the photo folder"],
@@ -243,6 +252,7 @@ function copyPhotos_(d) {
   const jobs = [];
   d.batches.forEach(b => (b.photos || []).forEach(id => jobs.push({ dir: ["batches", b.code], id: id, q: "photo=" + encodeURIComponent(b.code) + "/" + id })));
   d.lots.forEach(l => (l.photos || []).forEach(id => jobs.push({ dir: ["wood-lots", "LOT-" + l.n], id: id, q: "lphoto=" + l.n + "/" + id })));
+  (d.plates || []).concat(d.deletedPlates || []).forEach(p => (p.photos || []).forEach(id => jobs.push({ dir: ["plates", p.code], id: id, q: "photo=" + encodeURIComponent(p.code) + "/" + id })));
   // Documents keep their id in the file name ("<id> <name>"), so they're never copied twice and can be put back.
   d.lots.forEach(l => (l.docs || []).forEach(doc => jobs.push({ dir: ["documents", "LOT-" + l.n], id: doc.id, file: doc.id + " " + doc.name, q: "ldoc=" + l.n + "/" + doc.id })));
   let copied = 0, left = 0;
@@ -331,14 +341,22 @@ function rebuildSite() {
     if (c("Maker") !== undefined) b.maker = text_(c("Maker"));
     if (c("Weight kg") !== undefined) b.kg = c("Weight kg") === "" ? null : Number(c("Weight kg"));
   });
-  const total = { workshops: 0, lots: 0, batches: 0, skipped: 0, errors: [] };
+  // Plates: everything comes from _data; Product and Wood lots may be corrected in the sheet.
+  const plateTab_ = (name, deleted) => readTab_(ss, name, deleted ? DELETED_COLS : PLATE_COLS, (p, c) => {
+    if (c("Product") !== undefined) p.model = text_(c("Product"));
+    if (c("Wood lots") !== undefined) p.lots = lotNums_(c("Wood lots"));
+    if (deleted) p.deleted = p.deleted || text_(c("Deleted")) || new Date().toISOString();
+  });
+  const plates = plateTab_("Plates", false).concat(plateTab_("Deleted plates", true));
+  const total = { workshops: 0, lots: 0, batches: 0, plates: 0, skipped: 0, errors: [] };
   const add = res => Object.keys(total).forEach(k => { total[k] = k === "errors" ? total[k].concat(res[k] || []) : total[k] + (res[k] || 0); });
   add(postJson_(site, { action: "restore", workshops: workshops, lots: lots, batches: [] }));
   for (let i = 0; i < batches.length; i += 200) add(postJson_(site, { action: "restore", batches: batches.slice(i, i + 200) }));
+  for (let i = 0; i < plates.length; i += 200) add(postJson_(site, { action: "restore", plates: plates.slice(i, i + 200) }));
   // Photos from the Drive folder
   let photos = 0;
   const root = folder_();
-  [["batches", "batch"], ["wood-lots", "lot"], ["documents", "doc"]].forEach(([dir, kind]) => {
+  [["batches", "batch"], ["plates", "batch"], ["wood-lots", "lot"], ["documents", "doc"]].forEach(([dir, kind]) => {
     const top = root.getFoldersByName(dir);
     if (!top.hasNext()) return;
     const subs = top.next().getFolders();
@@ -353,6 +371,6 @@ function rebuildSite() {
     }
   });
   say_("Rebuild finished",
-    "Added: " + total.batches + " batches, " + total.lots + " wood lots, " + total.workshops + " workshops, " + photos + " photos.\n" +
+    "Added: " + total.plates + " plates, " + total.batches + " batches, " + total.lots + " wood lots, " + total.workshops + " workshops, " + photos + " photos.\n" +
     "Already there (left as they were): " + total.skipped + ".\n" + (total.errors.length ? "Could not add: " + total.errors.join(", ") : "No problems."));
 }
