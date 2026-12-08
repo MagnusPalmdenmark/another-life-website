@@ -165,7 +165,12 @@
       plEvent: "Add to its story: a repair, a new part, a move", plEventPh: "e.g. Leg replaced, moved to the pool terrace", plEventBtn: "Add",
       plHist: "History · can be added to, never changed", plMade: "Code made", plWood: "Wood", plWs: "Workshop", plLinkedK: "Linked", plApprovedK: "Approved",
       plsMake: "Make new plates", plsMakeP: "One plate per piece of furniture. Each plate gets its own random code, never used again. Pick the wood lot: all plates in the batch then tell that wood's story straight away.",
-      plsSpec: "Plate specification for manufacturers (PDF)", plsLot: "Wood lot", plsLotLater: "Choose later (blank plates)", plsProd: "Product (optional)", plsNoProd: "No product", plsAllProd: "All products", plsAllLots: "All wood", plsNoLot: "No wood yet",
+      fT: "Engraving files", fP: n => `${n} steel plate${n === 1 ? "" : "s"} for Another Life. One file per plate: every plate has its own code and QR code. Engrave each file on one plate, 1:1, without changes.`,
+      fFmt: "File format", fFmts: { dxf: "DXF (most laser software)", eps: "EPS", svg: "SVG" }, fDl: "Download all files (ZIP)", fSpec: "Plate specification (PDF): size, holes, material, thickness",
+      fExp: d => `This link works until ${d}.`, fNone: "This link has expired or doesn't exist. Ask Another Life for a new one.",
+      shT: "Link for the plate maker", shP: "They open it without logging in and download the files themselves, as DXF, EPS or SVG, with the plate specification. The link works for 90 days.",
+      shBtn: "Share link", shSel: n => `Share link for ${n} selected`, shMsg: (n, u) => `Engraving files for ${n} Another Life plates (DXF / EPS / SVG) and the plate specification: ${u}`, shClose: "Close",
+      plsSpec: "Plate specification for manufacturers (PDF)", plsSpecP: "Size, holes, material, marking and file format. Send the link to any plate maker: they can open and download it without logging in.", plsSpecDl: "Download", plsSpecMsg: u => `Another Life steel plate specification (PDF): ${u}`, plsLot: "Wood lot", plsLotLater: "Choose later (blank plates)", plsProd: "Product (optional)", plsNoProd: "No product", plsAllProd: "All products", plsAllLots: "All wood", plsNoLot: "No wood yet",
       plsSort: ["Newest first", "Oldest first", "Code", "Product", "Wood lot"], plsSel: n => `${n} selected`, plsSelShown: n => `Select all shown (${n})`,
       plsSetLot: "Change wood lot to…", plsSetProd: "Change product to…", plsToBlank: "No wood (blank again)", plsApply: "Apply", plsEdited: n => `${n} plate${n === 1 ? "" : "s"} changed.`,
       plsEditK: "Edit selected", plsWoodOf: l => `Wood: ${l}`, plsByBatch: "By batch", plsByPlate: "Each plate", plsShow: "Show",
@@ -318,7 +323,12 @@
       plEvent: "Tambahkan ke kisahnya: perbaikan, bagian baru, pindah", plEventPh: "mis. Kaki diganti, dipindah ke teras kolam", plEventBtn: "Tambah",
       plHist: "Riwayat · bisa ditambah, tidak bisa diubah", plMade: "Kode dibuat", plWood: "Kayu", plWs: "Bengkel", plLinkedK: "Dihubungkan", plApprovedK: "Disetujui",
       plsMake: "Buat plat baru", plsMakeP: "Satu plat untuk setiap furnitur. Setiap plat mendapat kode acak sendiri yang tidak pernah dipakai lagi. Pilih lot kayunya: semua plat dalam batch langsung menceritakan kisah kayu itu.",
-      plsSpec: "Spesifikasi plat untuk produsen (PDF)", plsLot: "Lot kayu", plsLotLater: "Pilih nanti (plat kosong)", plsProd: "Produk (opsional)", plsNoProd: "Tanpa produk", plsAllProd: "Semua produk", plsAllLots: "Semua kayu", plsNoLot: "Belum ada kayu",
+      fT: "File grafir", fP: n => `${n} plat baja untuk Another Life. Satu file per plat: setiap plat punya kode dan kode QR sendiri. Grafir setiap file pada satu plat, 1:1, tanpa perubahan.`,
+      fFmt: "Format file", fFmts: { dxf: "DXF (kebanyakan software laser)", eps: "EPS", svg: "SVG" }, fDl: "Unduh semua file (ZIP)", fSpec: "Spesifikasi plat (PDF): ukuran, lubang, bahan, ketebalan",
+      fExp: d => `Tautan ini berlaku sampai ${d}.`, fNone: "Tautan ini sudah kedaluwarsa atau tidak ada. Minta tautan baru ke Another Life.",
+      shT: "Tautan untuk pembuat plat", shP: "Mereka membukanya tanpa login dan mengunduh filenya sendiri, dalam DXF, EPS atau SVG, beserta spesifikasi plat. Tautan berlaku 90 hari.",
+      shBtn: "Bagikan tautan", shSel: n => `Bagikan tautan untuk ${n} yang dipilih`, shMsg: (n, u) => `File grafir untuk ${n} plat Another Life (DXF / EPS / SVG) dan spesifikasi plat: ${u}`, shClose: "Tutup",
+      plsSpec: "Spesifikasi plat untuk produsen (PDF)", plsSpecP: "Ukuran, lubang, bahan, grafir, dan format file. Kirim tautannya ke pembuat plat mana pun: mereka bisa membuka dan mengunduhnya tanpa login.", plsSpecDl: "Unduh", plsSpecMsg: u => `Spesifikasi plat baja Another Life (PDF): ${u}`, plsLot: "Lot kayu", plsLotLater: "Pilih nanti (plat kosong)", plsProd: "Produk (opsional)", plsNoProd: "Tanpa produk", plsAllProd: "Semua produk", plsAllLots: "Semua kayu", plsNoLot: "Belum ada kayu",
       plsSort: ["Terbaru dulu", "Terlama dulu", "Kode", "Produk", "Lot kayu"], plsSel: n => `${n} dipilih`, plsSelShown: n => `Pilih semua yang tampil (${n})`,
       plsSetLot: "Ganti lot kayu ke…", plsSetProd: "Ganti produk ke…", plsToBlank: "Tanpa kayu (kosong lagi)", plsApply: "Terapkan", plsEdited: n => `${n} plat diubah.`,
       plsEditK: "Ubah yang dipilih", plsWoodOf: l => `Kayu: ${l}`, plsByBatch: "Per batch", plsByPlate: "Per plat", plsShow: "Tampilkan",
@@ -342,6 +352,8 @@
   };
 
   const TEST_BATCH = { kind: "plate", code: "TEST", status: "complete", unsure: false, origins: ["bridge"], origin: "bridge", region: "Central Java", lots: [{ label: "LOT 2610-48", origin: "bridge" }], route: "jakarta-bali", made: new Date().toISOString(), photos: ["test1", "test2"], events: [] };
+  // The plate specification is a public file, so a plate maker can open the link without logging in.
+  const SPEC_URL = `https://${PUBLIC_HOST.toLowerCase()}/passport-app/plate-spec.pdf`;
   const photoUrl = (code, id) => code === "TEST" ? `/passport-app/wood-${id}.jpg` : /^L\d+\//.test(id) ? `${API}?lphoto=${id.slice(1)}` : `${API}?photo=${encodeURIComponent(code)}/${id}`;
   const lotPhotoUrl = (n, id) => `${API}?lphoto=${n}/${id}`;
   // Lot numbers are stored as YYMMNN (261048) and shown as 2610-48.
@@ -403,7 +415,7 @@
   }
   // The engraving file (100 x 34 mm steel plate, text as outlines) is made by the server and downloaded as a normal file,
   // which works on phones too.
-  const plateUrl = (code, view) => `${API}?plate=${encodeURIComponent(code)}${view ? "&view=1" : ""}`;
+  const plateUrl = (code, view, fmt) => `${API}?plate=${encodeURIComponent(code)}${view ? "&view=1" : ""}${fmt && fmt !== "svg" ? `&fmt=${fmt}` : ""}`;
   function downloadSvg(code) {
     const a = document.createElement("a");
     a.href = plateUrl(code); a.download = ""; // the server names the file: product, code, date
@@ -420,6 +432,7 @@
     if (p.toLowerCase() === "batches") return { view: "batches" };
     if (p.toLowerCase() === "link") return { view: "link" };
     if (p.toLowerCase() === "plates") return { view: "plates" };
+    if (/^files\/[A-Za-z0-9_-]{16,40}$/.test(p)) return { view: "files", token: p.slice(6) };
     if (/^plate\//i.test(p)) return { view: "plate", code: p.slice(6).toUpperCase() };
     if (/^join\//i.test(p)) return { view: "join", token: p.slice(5) };
     if (/^edit\//i.test(p)) return { view: "edit", code: p.slice(5).toUpperCase() };
@@ -495,6 +508,7 @@
     if (r.view === "link") { history.replaceState(null, "", BASE + "/plates"); return render(); } // plates are linked to the wood when they are made
     if (r.view === "lotpass") return viewLotPassport(r.n);
     if (r.view === "plates") return viewPlates(langOnly);
+    if (r.view === "files") return viewFiles(r.token);
     if (r.view === "plate") return viewPlate(r.code, langOnly);
     if (r.view === "join") return viewJoin(r.token);
     if (r.view === "edit") return viewEdit(r.code, langOnly);
@@ -1286,15 +1300,16 @@
   function makeZip(files) {
     const te = new TextEncoder(), chunks = [], central = []; let off = 0;
     for (const f of files) {
-      const name = te.encode(f.name), data = f.data, crc = crc32(data);
+      // f.packed: the same bytes deflated (method 8); otherwise stored as they are.
+      const name = te.encode(f.name), raw = f.data, data = f.packed || raw, crc = crc32(raw), method = f.packed ? 8 : 0;
       const h = new DataView(new ArrayBuffer(30));
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
-      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
+      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, raw.length, true);
       h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
       chunks.push(new Uint8Array(h.buffer), name, data);
       const c = new DataView(new ArrayBuffer(46));
-      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
-      c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, method, true);
+      c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, raw.length, true);
       c.setUint16(28, name.length, true); c.setUint32(42, off, true);
       central.push(new Uint8Array(c.buffer), name);
       off += 30 + name.length + data.length;
@@ -1795,7 +1810,7 @@
   // Plates: one code per piece. Batches (one "Make plates" press) work like folders; admin can select plates
   // or whole batches and change the wood lot or product, download engraving files, or delete (kept as a backup).
   let allPlates = null;
-  const plState = { q: "", status: "", model: "", lot: "", sort: 0, group: "batch", sel: new Set(), open: {}, made: null, msg: "", mk: { n: 30, lot: null, model: "" }, trash: null, tsel: new Set(), tOpen: false };
+  const plState = { q: "", status: "", model: "", lot: "", sort: 0, group: "batch", sel: new Set(), open: {}, made: null, msg: "", mk: { n: 30, lot: null, model: "" }, fmt: "dxf", trash: null, tsel: new Set(), tOpen: false };
   async function viewPlates(langOnly) {
     const L = t();
     document.title = L.navPl + " · Another Life Passport";
@@ -1831,9 +1846,16 @@
           <label class="q"><span>${L.plsProd}</span><select id="mkModel" class="sel"><option value="">${L.plsNoProd}</option>${prodOpt(S.mk.model)}</select></label>
           <button class="btn" type="submit" id="mkBtn">${L.plsBtn}</button>
         </form>
-        <a class="staff" href="/passport-app/plate-spec.pdf" target="_blank" rel="noopener" download>${L.plsSpec}</a>
         ${made ? `<div class="label-out"><span class="k">${L.plsMade(made.codes.length)} · ${timeStr(made.set)}</span>
           <button class="btn" type="button" id="mkZip">${L.plsZip}</button><p class="msg" id="mkZipMsg" role="status"></p></div>` : ""}
+      </section>
+      <section>
+        <span class="k">${L.plsSpec}</span>
+        <p class="fine">${L.plsSpecP}</p>
+        <input type="text" id="specUrl" readonly value="${esc(SPEC_URL)}" aria-label="${L.plsSpec}">
+        <div class="three-btn"><button class="btn" type="button" id="specCopy">${L.adCopy}</button>
+          <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(L.plsSpecMsg(SPEC_URL))}">${L.adWa}</a>
+          <a class="btn ghost" href="/passport-app/plate-spec.pdf" target="_blank" rel="noopener" download>${L.plsSpecDl}</a></div>
       </section>` : ""}
       <section>
         <div class="ab-tools">
@@ -1844,6 +1866,7 @@
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
           <div class="toggle" role="group" aria-label="${L.plsShow}"><button type="button" data-grp="batch" aria-pressed="${S.group === "batch"}">${L.plsByBatch}</button><button type="button" data-grp="plate" aria-pressed="${S.group === "plate"}">${L.plsByPlate}</button></div>
+          ${admin ? `<label class="fine" style="display:flex;gap:8px;align-items:center">${L.fFmt}<select id="plFmt" class="sel" style="width:auto">${["dxf", "eps", "svg"].map(x => `<option value="${x}" ${S.fmt === x ? "selected" : ""}>${x.toUpperCase()}</option>`).join("")}</select></label>` : ""}
           ${S.group === "plate" ? `<select id="plSort" class="sel" style="width:auto">${L.plsSort.map((x, i) => `<option value="${i}" ${S.sort === i ? "selected" : ""}>${x}</option>`).join("")}</select>` : ""}
         </div>
         <p class="fine" id="plSum"></p>
@@ -1882,15 +1905,16 @@
         ${n ? `<span class="k">${L.plsEditK}</span>
         <div class="inline-add"><select id="eLot" class="sel"><option value="">${L.plsSetLot}</option>${lots.map(l => lotOpt(l, "")).join("")}<option value="none">${L.plsToBlank}</option></select><button class="btn ghost" type="button" id="eLotGo">${L.plsApply}</button></div>
         <div class="inline-add"><select id="eProd" class="sel"><option value="?">${L.plsSetProd}</option>${MODELS.map(m => `<option>${esc(m)}</option>`).join("")}<option value="">${L.plsNoProd}</option></select><button class="btn ghost" type="button" id="eProdGo">${L.plsApply}</button></div>
-        <div class="two-btn"><button class="btn ghost" type="button" id="eZip">${L.plsBatchZip}</button><button class="btn ghost danger" type="button" id="eDel">${L.plsDelSel(n)}</button></div>
+        <div class="three-btn"><button class="btn ghost" type="button" id="eZip">${L.plsBatchZip}</button><button class="btn ghost" type="button" id="eShare">${L.shSel(n)}</button><button class="btn ghost danger" type="button" id="eDel">${L.plsDelSel(n)}</button></div>
         <p class="msg" id="eMsg" role="status"></p>` : ""}`;
       $("#sAll").addEventListener("click", () => { shown.forEach(p => S.sel.add(p.code)); draw(); });
       const on = (id, fn) => { const el = $("#" + id); if (el) el.addEventListener("click", fn); };
       on("sNone", () => { S.sel.clear(); draw(); });
       on("eLotGo", () => { const v = $("#eLot").value; if (v) edit({ lot: v }); });
       on("eProdGo", () => { const v = $("#eProd").value; if (v !== "?") edit({ model: v }); });
-      on("eZip", () => zipPlates([...S.sel], $("#eZip"), $("#eMsg"), `another-life-plates_selected_${S.sel.size}.zip`));
+      on("eZip", () => zipPlates([...S.sel], $("#eZip"), $("#eMsg"), `another-life-plates_selected_${S.sel.size}_${S.fmt}.zip`, S.fmt));
       on("eDel", () => askDelete([...S.sel]));
+      on("eShare", () => share([...S.sel]));
     };
     const edit = async change => {
       const codes = [...S.sel];
@@ -1909,7 +1933,7 @@
             ${admin ? `<input type="checkbox" class="cbx" data-bsel="${esc(k)}" ${selN && selN === inB.length ? "checked" : ""} aria-label="${L.plsSelAll}">` : ""}
             <div><b>${esc(L.plsBatch(ps.length, timeStr(ps[0].set || ps[0].made)))}</b>${inB.length < ps.length ? ` <small>(${inB.length} ${L.plsShow.toLowerCase()})</small>` : ""}<br><small>${summary(ps)}</small>
               <div class="acts" style="justify-content:flex-start;margin-top:6px;flex-wrap:wrap"><button type="button" class="linkish" data-bopen="${esc(k)}">${S.open[k] ? L.plsHide : L.plsList}</button>
-                ${admin ? `<button type="button" class="linkish" data-bzip="${esc(k)}">${L.plsBatchZip}</button><button type="button" class="linkish" data-bdel="${esc(k)}">${L.plsDelBatch}</button>` : ""}</div>
+                ${admin ? `<button type="button" class="linkish" data-bzip="${esc(k)}">${L.plsBatchZip}</button><button type="button" class="linkish" data-bshare="${esc(k)}">${L.shBtn}</button><button type="button" class="linkish" data-bdel="${esc(k)}">${L.plsDelBatch}</button>` : ""}</div>
               <p class="msg" data-bmsg="${esc(k)}" role="status"></p>
               ${S.open[k] ? `<div class="chips" style="margin-top:8px">${inB.slice().sort((a, b) => a.code.localeCompare(b.code)).map(p => `<a class="chip" href="${BASE}/plate/${p.code}" data-go="plate/${p.code}"><b>${esc(p.code)}</b>${p.model ? `<small>${esc(p.model.replace(/^The /, ""))}</small>` : ""}</a>`).join("")}</div>` : ""}
             </div></div>`;
@@ -1921,8 +1945,9 @@
         box.querySelectorAll("[data-bzip]").forEach(b => b.addEventListener("click", () => {
           const ps = byKey.get(b.dataset.bzip), when = ps[0].set || ps[0].made;
           const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(when ? new Date(when) : new Date());
-          zipPlates(ps.map(p => p.code), b, box.querySelector(`[data-bmsg="${CSS.escape(b.dataset.bzip)}"]`), `another-life-plates_${day}_${ps.length}.zip`);
+          zipPlates(ps.map(p => p.code), b, box.querySelector(`[data-bmsg="${CSS.escape(b.dataset.bzip)}"]`), `another-life-plates_${day}_${ps.length}_${S.fmt}.zip`, S.fmt);
         }));
+        box.querySelectorAll("[data-bshare]").forEach(b => b.addEventListener("click", () => share(byKey.get(b.dataset.bshare).map(p => p.code))));
         box.querySelectorAll("[data-bdel]").forEach(b => b.addEventListener("click", () => askDelete(byKey.get(b.dataset.bdel).map(p => p.code))));
       } else {
         const by = [(a, b) => (b.made || "").localeCompare(a.made || ""), (a, b) => (a.made || "").localeCompare(b.made || ""), () => 0,
@@ -1941,6 +1966,25 @@
         $("#plBody").querySelectorAll("[data-sel]").forEach(c => c.addEventListener("change", () => { c.checked ? S.sel.add(c.dataset.sel) : S.sel.delete(c.dataset.sel); selBar(); }));
       }
       selBar();
+    };
+    // A download link for the plate maker: made on the server, shown here to copy or send on WhatsApp.
+    const share = async codes => {
+      const { status, data } = await api("", { action: "share-plates", codes }).catch(() => ({ status: 0, data: {} }));
+      if (status !== 201) { S.msg = L.err_other; return viewPlates(true); }
+      const url = `https://${PUBLIC_HOST.toLowerCase()}/files/${data.token}`;
+      const box = document.createElement("div");
+      box.className = "modal";
+      box.innerHTML = `<div class="modal-in" role="dialog" aria-modal="true"><h2>${L.shT}</h2><p class="fine">${L.shP}</p>
+        <input type="text" id="shUrl" readonly value="${esc(url)}">
+        <div class="two-btn"><button class="btn" type="button" id="shCopy">${L.adCopy}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(L.shMsg(codes.length, url))}">${L.adWa}</a></div>
+        <button class="btn ghost" type="button" id="shClose">${L.shClose}</button></div>`;
+      document.body.appendChild(box);
+      box.querySelector("#shClose").addEventListener("click", () => box.remove());
+      box.querySelector("#shCopy").addEventListener("click", async () => {
+        const inp = box.querySelector("#shUrl");
+        try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand && document.execCommand("copy"); }
+        box.querySelector("#shCopy").textContent = L.adCopied;
+      });
     };
     // Deleting asks for the word DELETE, so it never happens by a slip. Deleted plates stay in the backup below.
     const askDelete = codes => {
@@ -1985,6 +2029,7 @@
     $("#plS").addEventListener("change", e => { S.status = e.target.value; draw(); });
     $("#plM").addEventListener("change", e => { S.model = e.target.value; draw(); });
     $("#plL").addEventListener("change", e => { S.lot = e.target.value; draw(); });
+    const pf = $("#plFmt"); if (pf) pf.addEventListener("change", e => { S.fmt = e.target.value; });
     const so = $("#plSort"); if (so) so.addEventListener("change", e => { S.sort = Number(e.target.value); draw(); });
     app.querySelectorAll("[data-grp]").forEach(b => b.addEventListener("click", () => { S.group = b.dataset.grp; viewPlates(true); }));
     draw(); drawTrash();
@@ -1999,23 +2044,65 @@
       if (status === 201) { S.made = data; allPlates = null; return viewPlates(); }
       S.msg = L["err_" + String(data.error)] || L.err_other; viewPlates(true);
     });
-    const zb = $("#mkZip"); if (zb) zb.addEventListener("click", () => zipPlates(made.codes, zb, $("#mkZipMsg")));
+    const zb = $("#mkZip"); if (zb) zb.addEventListener("click", () => zipPlates(made.codes, zb, $("#mkZipMsg"), null, S.fmt));
+    const sc = $("#specCopy");
+    if (sc) sc.addEventListener("click", async () => {
+      const inp = $("#specUrl");
+      try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand && document.execCommand("copy"); }
+      sc.textContent = L.adCopied;
+    });
   }
   // Engraving files for a list of plate codes, in one ZIP.
-  async function zipPlates(codes, btn, msg, name) {
+  async function zipPlates(codes, btn, msg, name, fmt) {
     const L = t(); btn.disabled = true; const files = [];
     for (let i = 0; i < codes.length; i++) {
       msg.textContent = L.dlBusy(i + 1, codes.length);
       try {
-        const r = await fetch(plateUrl(codes[i]), { credentials: "same-origin" }); if (!r.ok) continue;
+        const r = await fetch(plateUrl(codes[i], false, fmt), { credentials: "same-origin" }); if (!r.ok) continue;
         const m = /filename="([^"]+)"/.exec(r.headers.get("content-disposition") || "");
-        files.push({ name: m ? m[1] : `Plate_${codes[i]}_engrave.svg`, data: new Uint8Array(await r.arrayBuffer()) });
+        const data = new Uint8Array(await r.arrayBuffer());
+        // Engraving files are text and shrink to about a tenth, so a batch of hundreds stays a small download.
+        let packed = null;
+        if (typeof CompressionStream === "function") {
+          try { packed = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); } catch (e) { packed = null; }
+        }
+        files.push({ name: m ? m[1] : `Plate_${codes[i]}_engrave.${fmt || "svg"}`, data, packed });
       } catch (e) {}
     }
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(makeZip(files)); a.download = name || `another-life-plates-${new Date().toISOString().slice(0, 10)}.zip`;
+    a.href = URL.createObjectURL(makeZip(files)); a.download = name || `another-life-plates-${new Date().toISOString().slice(0, 10)}${fmt && fmt !== "svg" ? "_" + fmt : ""}.zip`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     msg.textContent = L.plDone(files.length); btn.disabled = false;
+  }
+
+  // The plate maker's page (/files/<token>): no login. Pick a format, download all files as one ZIP, open the spec.
+  async function viewFiles(token) {
+    const L = t();
+    document.title = L.fT + " · Another Life";
+    app.innerHTML = `<section><p class="fine">${L.loading}</p></section>`;
+    const { status, data } = await api("share=" + encodeURIComponent(token)).catch(() => ({ status: 0, data: {} }));
+    if (status !== 200) { app.innerHTML = `<section><span class="k">${L.fT}</span><p class="msg bad">${status === 404 ? L.fNone : L.lkErr}</p></section>`; return; }
+    const fmt = viewFiles.fmt || "dxf";
+    app.innerHTML = `
+      <section>
+        <span class="k">ANOTHER — LIFE</span>
+        <h1>${L.fT}</h1>
+        <p class="lead">${esc(L.fP(data.codes.length))}</p>
+      </section>
+      <section>
+        <span class="k">${L.fFmt}</span>
+        <div class="chips">${["dxf", "eps", "svg"].map(x => `<button type="button" class="chip" data-f="${x}" aria-pressed="${x === fmt}">${esc(L.fFmts[x])}</button>`).join("")}</div>
+        <button class="btn" type="button" id="fDl">${L.fDl}</button>
+        <p class="msg" id="fMsg" role="status"></p>
+        <a class="btn ghost" href="/passport-app/plate-spec.pdf" target="_blank" rel="noopener">${L.fSpec}</a>
+        <p class="fine">${esc(L.fExp(dateStr(data.expires)))}</p>
+      </section>
+      <section>
+        <div class="chips">${data.codes.map(c => `<span class="chip"><b>${esc(c)}</b></span>`).join("")}</div>
+      </section>`;
+    app.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { viewFiles.fmt = b.dataset.f; viewFiles(token); }));
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(data.created));
+    $("#fDl").addEventListener("click", () => zipPlates(data.codes, $("#fDl"), $("#fMsg"), `another-life-plates_${day}_${data.codes.length}_${fmt}.zip`, fmt));
   }
 
   function notFound(message) {

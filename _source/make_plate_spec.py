@@ -162,10 +162,10 @@ sections = [
         ("Clearance", f"Min. 2.0 mm from each Ø{HEAD:.1f} screw head to the marking (built into the files)"),
     ]),
     ("FILES WE SEND", [
-        ("Format", "SVG, one file per plate, in a ZIP per batch"),
-        ("Name", "Plate_<CODE>_<date>_engrave.svg, e.g. Plate_7K4M-2QX9_2026-12-08_engrave.svg"),
+        ("Format", "DXF, EPS or SVG (same artwork), one file per plate, in a ZIP per batch. You get a link and download them yourself."),
+        ("Name", "Plate_<CODE>_<date>_engrave.dxf, e.g. Plate_7K4M-2QX9_2026-12-08_engrave.dxf"),
         ("Units", f"Millimetres. Document {W:g} × {H:g} mm, origin = top-left corner of the plate"),
-        ("Content", "Marking only, as filled outlines (no fonts needed). The plate outline and the holes are not in the files: they are on this sheet."),
+        ("Content", "Marking only, as closed filled outlines (no fonts needed); in DXF on layer MARKING. The plate outline and the holes are not in the files: they are on this sheet."),
         ("Unique", "Every file has its own code and QR code. One file = one plate. Never repeat, skip or swap files."),
     ]),
     ("BEFORE DELIVERY", [
@@ -178,7 +178,7 @@ sections = [
 colx = [15 * mm, PW / 2 + 5 * mm]
 colw = PW / 2 - 20 * mm
 y = [PH - 42 * mm, PH - 42 * mm]
-place = [0, 1, 0, 1, 1]
+place = [0, 1, 0, 1, 0]
 
 def wrap(text, font, size, width):
     words, lines, cur = text.split(" "), [], ""
@@ -198,9 +198,9 @@ for (title, rows), col in zip(sections, place):
         c.setFont("Mono", 8.5); c.setFillColorRGB(*MUTE); c.drawString(x, y[col], k)
         c.setFillColorRGB(*INK)
         lines = wrap(v, "Mono", 8.5, colw - 28 * mm)
-        for i, ln in enumerate(lines): c.drawString(x + 28 * mm, y[col] - i * 4.2 * mm, ln)
-        y[col] -= (len(lines) * 4.2 + 2.2) * mm
-    y[col] -= 5 * mm
+        for i, ln in enumerate(lines): c.drawString(x + 28 * mm, y[col] - i * 3.9 * mm, ln)
+        y[col] -= (len(lines) * 3.9 + 1.7) * mm
+    y[col] -= 3 * mm
 c.showPage()
 c.save()
 print("wrote", out)
